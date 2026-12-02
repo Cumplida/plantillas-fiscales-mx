@@ -1,0 +1,136 @@
+{
+  "descripcion": "Escenarios inventados para los papeles de trabajo de la segunda tanda (anual de personas morales y físicas, ajuste anual por inflación, depreciación fiscal y honorarios). Los valores esperados los calcula pruebas/referencia.py con aritmética decimal; aquí sólo van las entradas. Los INPC de «inpc_extra» son valores de prueba, no oficiales: sirven para probar la plantilla con meses que todavía no se publican (o anteriores a julio de 2018).",
+  "depreciacion": [
+    {
+      "nombre": "Ejemplo de la plantilla con los índices del mes anterior (CFF 17-A) y redondeo",
+      "criterio": "Mes anterior (CFF 17-A, primer párrafo)",
+      "redondeo": "Redondear al diezmilésimo",
+      "usar_ejemplo": true
+    },
+    {
+      "nombre": "Ejercicio 2025: construcción de 2016 (INPC capturado), auto eléctrico, % mayor al máximo, acumulada capturada, auto enajenado, bien que dejó de ser útil, alta con inicio de uso el día 1 y baja anterior",
+      "ejercicio": 2025,
+      "inpc_extra": [[2016, 3, 87.6]],
+      "activos": [
+        {"desc": "Construcción de 2016", "tipo": "Construcciones", "adq": "2016-03-10", "moi": 1800000},
+        {"desc": "Auto eléctrico", "tipo": "Automóviles eléctricos o híbridos (monto máximo de $250,000)", "adq": "2025-02-01", "moi": 610000},
+        {"desc": "Mobiliario con 15 %", "tipo": "Mobiliario y equipo de oficina", "pct": 0.15, "adq": "2023-01-20", "moi": 250000, "acumulada": 30000},
+        {"desc": "Auto con tope vendido", "tipo": "Automóviles (monto máximo de $175,000)", "adq": "2022-08-15", "moi": 400000, "baja": "2025-09-10", "motivo": "Enajenación"},
+        {"desc": "Laptop inservible", "tipo": "Equipo de cómputo (computadoras, servidores, impresoras y similares)", "adq": "2024-11-05", "moi": 40000, "baja": "2025-05-31", "motivo": "Dejó de ser útil"},
+        {"desc": "Troqueles", "tipo": "Dados, troqueles, moldes, matrices y herramental", "adq": "2025-07-15", "uso": "2025-08-01", "moi": 125000},
+        {"desc": "Vendido en 2024", "tipo": "Mobiliario y equipo de oficina", "adq": "2020-01-01", "moi": 90000, "baja": "2024-06-30", "motivo": "Enajenación"},
+        {"desc": "Máquina vendida en 2025", "tipo": "Maquinaria: textiles y prendas de vestir", "adq": "2021-04-12", "moi": 510000, "baja": "2025-11-03", "motivo": "Enajenación"}
+      ]
+    },
+    {
+      "nombre": "Ejercicio 2026 con cargos diferidos, preoperativos y un activo de enero",
+      "ejercicio": 2026,
+      "activos": [
+        {"desc": "Licencia de uso", "tipo": "Regalías, asistencia técnica y otros gastos diferidos", "adq": "2025-03-03", "moi": 300000},
+        {"desc": "Investigación preoperativa", "tipo": "Erogaciones en periodos preoperativos", "adq": "2024-10-01", "moi": 820000},
+        {"desc": "Servidores de enero", "tipo": "Equipo de cómputo (computadoras, servidores, impresoras y similares)", "adq": "2026-01-01", "moi": 155555.55},
+        {"desc": "Paneles solares", "tipo": "Maquinaria para energía renovable o cogeneración eficiente", "adq": "2026-05-20", "moi": 480000}
+      ]
+    }
+  ],
+  "ajuste": [
+    {
+      "nombre": "Ejemplo de la plantilla con un INPC de diciembre de 2026 de prueba: ajuste deducible",
+      "usar_ejemplo": true,
+      "inpc_extra": [[2026, 12, 148.3]]
+    },
+    {
+      "nombre": "Ejercicio 2025, deudas mayores que créditos: ajuste acumulable",
+      "ejercicio": 2025,
+      "primer_mes": 1,
+      "creditos": [[250000, 260000, 240000, 255000, 270000, 280000, 265000, 250000, 245000, 260000, 275000, 290000], [50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000]],
+      "deudas": [[900000, 880000, 860000, 840000, 820000, 800000, 780000, 760000, 740000, 720000, 700000, 680000], [130000.33, 125400.10, 140100, 135000, 128000, 131000, 129500, 133333.33, 127000, 126000, 132500, 139999.99]]
+    },
+    {
+      "nombre": "Ejercicio 2025 que empezó en abril (menor de doce meses), créditos mayores, redondeo",
+      "ejercicio": 2025,
+      "primer_mes": 4,
+      "redondeo": "Redondear al diezmilésimo",
+      "creditos": [[999999, 999999, 999999, 610000, 620000, 600000, 640000, 655000, 630000, 615000, 650000, 700000]],
+      "deudas": [[1, 1, 1, 210000, 205000, 199000, 230000, 260000, 240000, 225000, 238000, 250000]]
+    }
+  ],
+  "personas_morales": [
+    {
+      "nombre": "Con pérdida fiscal: deducciones mayores que los ingresos más la PTU pagada; pérdida anterior que no se aplica; saldo a favor; CUFIN que baja por utilidad fiscal neta negativa",
+      "ejercicio": 2026,
+      "inpc_extra": [[2026, 11, 147.8], [2026, 12, 148.3]],
+      "captura": {"IngVentas": 5000000, "DedCosto": 3900000, "DedGastos": 1350000, "PTUPagada": 40000, "PagosProv": 60000,
+                  "Retenciones": 500, "Exentos": 100000, "NoDisminuyeron": "No", "NoDeducibles": 20000, "PctPTU": 0.10,
+                  "CufinSaldo": 500000, "CufinFecha": "2025-12-31", "CucaSaldo": 300000, "CucaFecha": "2025-12-31"},
+      "perdidas": [{"origen": 2020, "historica": 100000}],
+      "cufin_mov": [],
+      "cuca_mov": []
+    },
+    {
+      "nombre": "Con utilidad y pérdidas por amortizar (una vencida, una con remanente actualizado, la última sólo en parte), índices del mes anterior y redondeo; CUFIN y CUCA con movimientos",
+      "ejercicio": 2026,
+      "criterio": "Mes anterior (CFF 17-A, primer párrafo)",
+      "redondeo": "Redondear al diezmilésimo",
+      "inpc_extra": [[2016, 6, 86.9], [2016, 11, 88.1], [2026, 11, 147.8], [2026, 12, 148.3]],
+      "captura": {"IngVentas": 9800000, "IngIntereses": 15000, "IngAjuste": 22500, "DedCosto": 6100000, "DedGastos": 2300000,
+                  "DedInversiones": 310000, "DedIMSS": 250000, "DedIntereses": 45000, "PTUPagada": 60000, "Exentos": 200000,
+                  "NoDisminuyeron": "Sí", "NoDeducibles": 35000, "PagosProv": 180000, "Cufin10": 1000,
+                  "CufinSaldo": 1200000, "CufinFecha": "2025-12-31", "CucaSaldo": 900000, "CucaFecha": "2025-06-30"},
+      "perdidas": [{"origen": 2014, "historica": 70000}, {"origen": 2016, "historica": 50000},
+                   {"origen": 2019, "historica": 500000, "remanente": 300000, "fecha": "2024-06-15"},
+                   {"origen": 2021, "historica": 600000}],
+      "cufin_mov": [["Dividendo pagado de la CUFIN", 4, 300000], ["Dividendo percibido de persona moral residente en México", 7, 50000],
+                    ["Utilidad distribuida por reducción de capital, de la CUFIN", 10, 80000]],
+      "cuca_mov": [["Reducción de capital reembolsada", 8, 150000], ["Prima neta por suscripción de acciones", 11, 40000]]
+    },
+    {
+      "nombre": "Con utilidad e ISR a cargo: anticipos a miembros en el coeficiente y ganancia en venta de activo",
+      "ejercicio": 2026,
+      "captura": {"IngVentas": 3200000, "IngGanancia": 85000, "IngOtros": 12345.67, "DedCosto": 1500000, "DedGastos": 900000,
+                  "DedInversiones": 75000, "DedIncobrables": 10000, "DedIMSS": 95000, "DedAjuste": 4321.09, "DedOtras": 1000,
+                  "Anticipos": 60000, "PagosProv": 150000, "Retenciones": 250.49, "Exentos": 0, "NoDeducibles": 0,
+                  "CufinSaldo": 0, "CucaSaldo": 0},
+      "perdidas": [],
+      "cufin_mov": [],
+      "cuca_mov": []
+    },
+    {
+      "nombre": "Ejemplo de la plantilla: utilidad, pérdidas aplicadas y saldo a favor",
+      "usar_ejemplo": true
+    }
+  ],
+  "personas_fisicas": [
+    {
+      "nombre": "Ejemplo de la plantilla: sueldos, honorarios, rentas con el 35 %, intereses, dividendos, colegiaturas; ISR a cargo",
+      "usar_ejemplo": true
+    },
+    {
+      "nombre": "Saldo a favor limitado a lo pagado o retenido: el ISR de los dividendos no se devuelve",
+      "captura": {"SueGravados": 300000, "SueExentos": 10000, "SueRetenido": 45000, "DivPercibidos": 400000, "DivAcredita": "Sí",
+                  "DpMedicos": 20000, "IngAnterior": 700000, "Zona": "Zona del Salario Mínimo General"},
+      "alumnos": []
+    },
+    {
+      "nombre": "Topes: 15 % contra cinco UMA, funerales y retiro con salario mínimo de la frontera, donativos al 4 y 7 %, colegiaturas con límite, cuentas especiales, actividad con pérdida, rentas con deducciones reales y pérdida por intereses",
+      "captura": {"SueGravados": 900000, "SueExentos": 40000, "SueRetenido": 190000, "EmpIngresos": 300000, "EmpDeducciones": 380000,
+                  "EmpPagos": 0, "ArrIngresos": 240000, "ArrOpcion": "No", "ArrPredial": 5000, "ArrReales": 60000, "ArrPagos": 21000,
+                  "IntPerdida": 12000, "DivPercibidos": 20000, "DivAcredita": "No", "IngAnterior": 1000000,
+                  "Zona": "Zona Libre de la Frontera Norte", "DpMedicos": 150000, "DpFunerales": 200000, "DpDonativos": 50000,
+                  "DpDonGob": 30000, "DpHipotecarios": 40000, "DpGMM": 25000, "DpRetiro": 200000, "DpIncapacidad": 15000, "Dp185": 200000},
+      "alumnos": [["Bachillerato o su equivalente", 60000], ["Preescolar", 10000]]
+    }
+  ],
+  "resico": [
+    {"nombre": "Ejemplo de la plantilla (tasa del 2 %)", "usar_ejemplo": true},
+    {"nombre": "Ingresos en el último renglón (2.5 %)", "ingresos": 2800000, "pagos": 60000, "retenido": 4500},
+    {"nombre": "Saldo a favor (1 %)", "ingresos": 250000, "pagos": 4000, "retenido": 0},
+    {"nombre": "Ingresos de más de tres millones y medio: no hay tasa y lo avisa", "ingresos": 3600000, "pagos": 0, "retenido": 0}
+  ],
+  "honorarios": [
+    {"nombre": "Ejemplo de la plantilla", "usar_ejemplo": true},
+    {"nombre": "Margen del 40 %, sin mínimo, factor del 601 en 1.5 y un cliente sin tareas", "margen": 0.4, "minimo": null,
+     "factores": {"601 General de Ley Personas Morales": 1.5},
+     "cliente_extra": {"nombre": "Cliente nuevo de prueba", "regimen": "Otro", "cfdi": 0, "trab": 0, "tareas": {}, "extra": 1.5, "honorario": 0}}
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "titulo": "Tabla anual del Régimen Simplificado de Confianza (RESICO) de personas físicas",
+  "descripcion": "Tasa aplicable al total de los ingresos del ejercicio amparados por CFDI efectivamente cobrados, sin IVA y sin deducción alguna, para la declaración anual (artículo 113-F de la LISR). La de 2027 es la TABLA ANUAL reformada por el decreto del DOF del 13 de noviembre de 2026.",
+  "fundamento": "LISR, artículo 113-F (declaración anual en el mes de abril del año siguiente)",
+  "fecha_de_consulta": "2026-12-01",
+  "licencia": "CC BY 4.0 — cite «Cumplida, datos-fiscales-mx» y la fuente oficial",
+  "registros": [
+    {
+      "ejercicio": 2026,
+      "ingresos_anuales_hasta_mxn": "300000.00",
+      "tasa_pct": "1.00",
+      "fuente": "Ley del Impuesto sobre la Renta, artículo 113-F (Decreto publicado en el DOF el 12 de noviembre de 2021)",
+      "url": "https://www.dof.gob.mx/nota_detalle.php?codigo=5635286&fecha=12/11/2021",
+      "fecha_de_publicacion": "2021-11-12"
+    },
+    {
+      "ejercicio": 2026,
+      "ingresos_anuales_hasta_mxn": "600000.00",
+      "tasa_pct": "1.10",
+      "fuente": "Ley del Impuesto sobre la Renta, artículo 113-F (Decreto publicado en el DOF el 12 de noviembre de 2021)",
+      "url": "https://www.dof.gob.mx/nota_detalle.php?codigo=5635286&fecha=12/11/2021",
+      "fecha_de_publicacion": "2021-11-12"
+    },
+    {
+      "ejercicio": 2026,
+      "ingresos_anuales_hasta_mxn": "1000000.00",
+      "tasa_pct": "1.50",
+      "fuente": "Ley del Impuesto sobre la Renta, artículo 113-F (Decreto publicado en el DOF el 12 de noviembre de 2021)",
+      "url": "https://www.dof.gob.mx/nota_detalle.php?codigo=5635286&fecha=12/11/2021",
+      "fecha_de_publicacion": "2021-11-12"
+    },
+    {
+      "ejercicio": 2026,
+      "ingresos_anuales_hasta_mxn": "2500000.00",
+      "tasa_pct": "2.00",
+      "fuente": "Ley del Impuesto sobre la Renta, artículo 113-F (Decreto publicado en el DOF el 12 de noviembre de 2021)",
+      "url": "https://www.dof.gob.mx/nota_detalle.php?codigo=5635286&fecha=12/11/2021",
+      "fecha_de_publicacion": "2021-11-12"
+    },
+    {
+      "ejercicio": 2026,
+      "ingresos_anuales_hasta_mxn": "3500000.00",
+      "tasa_pct": "2.50",
+      "fuente": "Ley del Impuesto sobre la Renta, artículo 113-F (Decreto publicado en el DOF el 12 de noviembre de 2021)",
+      "url": "https://www.dof.gob.mx/nota_detalle.php?codigo=5635286&fecha=12/11/2021",
+      "fecha_de_publicacion": "2021-11-12"
+    },
+    {
+      "ejercicio": 2027,
+      "ingresos_anuales_hasta_mxn": "300000.00",
+      "tasa_pct": "1.00",
+      "fuente": "Ley del Impuesto sobre la Renta, artículo 113-F, TABLA ANUAL, reformada por el Decreto por el que se reforman, adicionan y derogan diversas disposiciones de la Ley del Impuesto sobre la Renta (DOF del 13 de noviembre de 2026)",
+      "url": "https://dof.gob.mx/nota_detalle.php?codigo=5803758&fecha=13/11/2026",
+      "fecha_de_publicacion": "2026-11-13"
+    },
+    {
+      "ejercicio": 2027,
+      "ingresos_anuales_hasta_mxn": "600000.00",
+      "tasa_pct": "1.10",
+      "fuente": "Ley del Impuesto sobre la Renta, artículo 113-F, TABLA ANUAL, reformada por el Decreto por el que se reforman, adicionan y derogan diversas disposiciones de la Ley del Impuesto sobre la Renta (DOF del 13 de noviembre de 2026)",
+      "url": "https://dof.gob.mx/nota_detalle.php?codigo=5803758&fecha=13/11/2026",
+      "fecha_de_publicacion": "2026-11-13"
+    },
+    {
+      "ejercicio": 2027,
+      "ingresos_anuales_hasta_mxn": "1000000.00",
+      "tasa_pct": "1.50",
+      "fuente": "Ley del Impuesto sobre la Renta, artículo 113-F, TABLA ANUAL, reformada por el Decreto por el que se reforman, adicionan y derogan diversas disposiciones de la Ley del Impuesto sobre la Renta (DOF del 13 de noviembre de 2026)",
+      "url": "https://dof.gob.mx/nota_detalle.php?codigo=5803758&fecha=13/11/2026",
+      "fecha_de_publicacion": "2026-11-13"
+    },
+    {
+      "ejercicio": 2027,
+      "ingresos_anuales_hasta_mxn": "2500000.00",
+      "tasa_pct": "2.00",
+      "fuente": "Ley del Impuesto sobre la Renta, artículo 113-F, TABLA ANUAL, reformada por el Decreto por el que se reforman, adicionan y derogan diversas disposiciones de la Ley del Impuesto sobre la Renta (DOF del 13 de noviembre de 2026)",
+      "url": "https://dof.gob.mx/nota_detalle.php?codigo=5803758&fecha=13/11/2026",
+      "fecha_de_publicacion": "2026-11-13"
+    },
+    {
+      "ejercicio": 2027,
+      "ingresos_anuales_hasta_mxn": "5000000.00",
+      "tasa_pct": "2.50",
+      "fuente": "Ley del Impuesto sobre la Renta, artículo 113-F, TABLA ANUAL, reformada por el Decreto por el que se reforman, adicionan y derogan diversas disposiciones de la Ley del Impuesto sobre la Renta (DOF del 13 de noviembre de 2026)",
+      "url": "https://dof.gob.mx/nota_detalle.php?codigo=5803758&fecha=13/11/2026",
+      "fecha_de_publicacion": "2026-11-13"
+    }
+  ]
+}

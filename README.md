@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://github.com/Cumplida/plantillas-fiscales-mx/actions/workflows/ci.yml"><img alt="Pruebas" src="https://img.shields.io/github/actions/workflow/status/Cumplida/plantillas-fiscales-mx/ci.yml?branch=main&label=pruebas&style=flat-square&labelColor=67645c&color=1a2b4a"></a>
   <a href="https://github.com/Cumplida/plantillas-fiscales-mx/blob/main/LICENSE"><img alt="Licencia" src="https://img.shields.io/badge/licencia-CC%20BY%204.0-1a2b4a?style=flat-square&labelColor=67645c"></a>
-  <a href="https://github.com/Cumplida/plantillas-fiscales-mx/blob/main/CHANGELOG.md"><img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-1.1.0-1a2b4a?style=flat-square&labelColor=67645c"></a>
+  <a href="https://github.com/Cumplida/plantillas-fiscales-mx/blob/main/CHANGELOG.md"><img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-1.2.0-1a2b4a?style=flat-square&labelColor=67645c"></a>
 </p>
 
 <p align="center">
@@ -37,6 +37,11 @@ LibreOffice y Google Sheets.
 
 | Plantilla | Para qué sirve | Descargar |
 | --- | --- | --- |
+| **Anual de personas morales 2026** | El papel de trabajo de la anual del régimen general (se presenta en marzo de 2027): utilidad o pérdida fiscal, pérdidas anteriores actualizadas, resultado fiscal, ISR a cargo o a favor, coeficiente de utilidad, conciliación contable-fiscal, base de la PTU y CUFIN y CUCA con sus actualizaciones. | [![Descargar papel-de-trabajo-anual-personas-morales.xlsx](https://img.shields.io/badge/descargar-.xlsx-1a2b4a?style=for-the-badge&labelColor=67645c)](https://github.com/Cumplida/plantillas-fiscales-mx/raw/main/plantillas/papel-de-trabajo-anual-personas-morales.xlsx) |
+| **Anual de personas físicas 2026** | Sueldos, actividad empresarial y profesional, arrendamiento (con la deducción del 35 %), intereses reales y dividendos; deducciones personales con su tope, colegiaturas, tarifa anual del artículo 152 y saldo a cargo o a favor (se presenta en abril de 2027). El RESICO, en su hoja. | [![Descargar papel-de-trabajo-anual-personas-fisicas.xlsx](https://img.shields.io/badge/descargar-.xlsx-1a2b4a?style=for-the-badge&labelColor=67645c)](https://github.com/Cumplida/plantillas-fiscales-mx/raw/main/plantillas/papel-de-trabajo-anual-personas-fisicas.xlsx) |
+| **Ajuste anual por inflación** | Saldos promedio de créditos y deudas, factor de ajuste anual con el INPC del DOF y ajuste acumulable o deducible (LISR 44 a 46), que pasa a la anual de personas morales. | [![Descargar papel-de-trabajo-ajuste-anual-por-inflacion.xlsx](https://img.shields.io/badge/descargar-.xlsx-1a2b4a?style=for-the-badge&labelColor=67645c)](https://github.com/Cumplida/plantillas-fiscales-mx/raw/main/plantillas/papel-de-trabajo-ajuste-anual-por-inflacion.xlsx) |
+| **Depreciación fiscal** | La deducción de inversiones activo por activo (LISR 31 a 36): por cientos máximos por tipo de bien, meses completos de uso, monto máximo de automóviles y actualización con el INPC; el total pasa a la anual. | [![Descargar papel-de-trabajo-depreciacion-fiscal.xlsx](https://img.shields.io/badge/descargar-.xlsx-1a2b4a?style=for-the-badge&labelColor=67645c)](https://github.com/Cumplida/plantillas-fiscales-mx/raw/main/plantillas/papel-de-trabajo-depreciacion-fiscal.xlsx) |
+| **Calculadora de honorarios del despacho** | Cuánto cuesta atender a cada cliente según su carga (CFDI, nómina, obligaciones) y el costo por hora del despacho, cuánto cobrarle con su margen y un tablero con los clientes que cuestan más de lo que pagan. | [![Descargar calculadora-de-honorarios-del-despacho.xlsx](https://img.shields.io/badge/descargar-.xlsx-1a2b4a?style=for-the-badge&labelColor=67645c)](https://github.com/Cumplida/plantillas-fiscales-mx/raw/main/plantillas/calculadora-de-honorarios-del-despacho.xlsx) |
 | **Control de cartera del despacho** | Sus clientes con régimen y responsable, las declaraciones de cada mes con su vencimiento y su semáforo, la e.firma y la opinión de cumplimiento por vencer, y un tablero por mes y por responsable. | [![Descargar control-de-cartera-del-despacho.xlsx](https://img.shields.io/badge/descargar-.xlsx-1a2b4a?style=for-the-badge&labelColor=67645c)](https://github.com/Cumplida/plantillas-fiscales-mx/raw/main/plantillas/control-de-cartera-del-despacho.xlsx) |
 | **Recargos y actualización** | La actualización con el INPC (CFF 17-A) y los recargos mes por mes (CFF 21) de una contribución pagada tarde, con el INPC del DOF y las tasas de la Ley de Ingresos incluidos y cada paso a la vista. | [![Descargar recargos-y-actualizacion.xlsx](https://img.shields.io/badge/descargar-.xlsx-1a2b4a?style=for-the-badge&labelColor=67645c)](https://github.com/Cumplida/plantillas-fiscales-mx/raw/main/plantillas/recargos-y-actualizacion.xlsx) |
 | **Plazos en días hábiles** | Cuándo vence un plazo en días hábiles desde una fecha o una notificación (CFF 12 y 135), con los días inhábiles y las vacaciones del SAT de 2022 a 2026, y qué días no se contaron y por qué. | [![Descargar plazos-en-dias-habiles.xlsx](https://img.shields.io/badge/descargar-.xlsx-1a2b4a?style=for-the-badge&labelColor=67645c)](https://github.com/Cumplida/plantillas-fiscales-mx/raw/main/plantillas/plazos-en-dias-habiles.xlsx) |
@@ -88,6 +93,12 @@ recalcula con LibreOffice sin interfaz y compara el resultado contra lo esperado
 - **IVA y cartera:** contra un cálculo hecho aparte en Python con aritmética decimal
   ([`pruebas/referencia.py`](pruebas/referencia.py)) sobre escenarios inventados
   ([`pruebas/casos/iva.json`](pruebas/casos/iva.json)).
+- **Anuales, ajuste anual, depreciación y honorarios:** igual, contra el cálculo aparte de
+  [`pruebas/referencia.py`](pruebas/referencia.py) sobre escenarios inventados
+  ([`pruebas/casos/anuales.json`](pruebas/casos/anuales.json)): con pérdida fiscal, con utilidad y pérdidas por
+  amortizar (una vencida, una ya actualizada, una aplicada en parte), con saldo a favor y con ISR a cargo; topes de
+  deducciones personales, colegiaturas y dividendos; altas, bajas y automóviles con monto máximo; ajuste acumulable,
+  deducible y de un ejercicio menor de doce meses. Los INPC que todavía no se publican se prueban con valores de prueba.
 - **Que lo publicado sea lo que generan los scripts:** cada plantilla se genera con su script de
   [`generar/`](generar/) y la prueba «al día» revisa que el archivo publicado tenga las mismas fórmulas.
 
@@ -120,6 +131,17 @@ en su versión vigente a esa fecha. Cada plantilla trae el suyo en la hoja «Lé
   artículo Segundo y Segundo transitorio (DOF del 31 de diciembre de 2025), tomados de
   [datos-fiscales-mx](https://github.com/Cumplida/datos-fiscales-mx). La misma cuenta, en línea, en
   [calculadoras-de-nomina-mx](https://cumplida.github.io/calculadoras-de-nomina-mx/).
+- **Anual de personas morales:** LISR 9, 14, 16 a 18, 25, 28 (fr. XXX), 57, 77 y 78 en su texto vigente al 31 de
+  diciembre de 2026; LFT 117 y 120 (renta gravable de la PTU); CFF 17-A y 20. Los artículos 78-A a 78-E de la LISR rigen
+  desde 2027 y no se aplican al ejercicio 2026 ([qué cambia en 2027](https://cumplida.com/reforma-fiscal-2027)).
+- **Ajuste anual por inflación:** LISR 44, 45 y 46; CFF 17-A, último párrafo.
+- **Depreciación fiscal:** LISR 31 a 36 (montos de automóviles y aviones en el texto vigente hasta el 31 de diciembre de
+  2026); CFF 17-A. INPC de la biblioteca abierta recargos-y-actualizacion.
+- **Anual de personas físicas:** LISR 106, 109, 113-E y 113-F (RESICO), 115, 116, 134, 135, 140, 151, 152 y 185, y los
+  artículos 1.8 y 1.10 del Decreto que compila diversos beneficios fiscales (colegiaturas); tarifa anual de 2026 del
+  Anexo 8 de la RMF, UMA, salarios mínimos y tabla anual del RESICO de
+  [datos-fiscales-mx](https://github.com/Cumplida/datos-fiscales-mx).
+- **Calculadora de honorarios:** no usa ninguna disposición: es de gestión, y todo lo escribe el despacho.
 - **Validar RFC:** reglas 2.7.1.21 y 2.7.1.23 de la RMF para 2026 (RFC genéricos) y el algoritmo del dígito verificador
   del instructivo del SAT, el mismo de [rfc-mx](https://github.com/Cumplida/rfc-mx).
 - **Formatos de Word:** son formatos de trabajo del despacho, sin contenido legal; revíselos con su asesor antes de

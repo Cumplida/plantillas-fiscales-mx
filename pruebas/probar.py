@@ -2,7 +2,8 @@
 """Pruebas de las fórmulas: llena cada plantilla con los casos, la recalcula con LibreOffice sin interfaz y compara.
 
     python3 pruebas/probar.py                 todas
-    python3 pruebas/probar.py plazos rfc      sólo esas (plazos, recargos, rfc, iva, cartera, isr, al-dia)
+    python3 pruebas/probar.py plazos rfc      sólo esas (plazos, recargos, rfc, iva, cartera, isr, depreciacion, ajuste,
+                                              morales, fisicas, honorarios, word, al-dia)
 
 Los casos esperados vienen de los `casos.json` de las bibliotecas abiertas de Cumplida (copiados en pruebas/casos/,
 con los valores calculados y cotejados ahí) y, para el IVA y la cartera, de un cálculo aparte en Python
@@ -515,6 +516,325 @@ def probar_isr(b: Banco):
                lambda wb: (lambda e: (sin_errores_de_formula(wb, e), e)[1])([]), P)
 
 
+# ------------------------------------------------------------------------------------------------------ segunda tanda
+
+def generador(script):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(script.replace("-", "_"), RAIZ / "generar" / f"{script}.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def nombres(archivo):
+    """Nombre definido -> (hoja, celda) de una plantilla publicada."""
+    wb = load_workbook(PLANTILLAS / archivo)
+    salida = {}
+    for n, d in wb.defined_names.items():
+        if "!" in d.attr_text:
+            hoja, ref = d.attr_text.rsplit("!", 1)
+            salida[n] = (hoja.strip("'"), ref.replace("$", "").split(":")[0])
+    return salida
+
+
+def bloque_inpc(archivo, extra):
+    """Entradas para el bloque «INPC que no trae la hoja INPC» de la captura (vacía los renglones de ejemplo)."""
+    ws = load_workbook(PLANTILLAS / archivo)["Captura"]
+    pos = next((c.row, c.column) for fila in ws.iter_rows() for c in fila if c.value == "INPC que no trae la hoja «INPC»")
+    from openpyxl.utils import get_column_letter as L
+    r0, c0 = pos[0] + 3, pos[1]
+    entradas = {}
+    for k in range(10):
+        for j in range(3):
+            entradas[("Captura", f"{L(c0 + j)}{r0 + k}")] = None
+    for k, (a, m, v) in enumerate(extra):
+        entradas[("Captura", f"{L(c0)}{r0 + k}")] = a
+        entradas[("Captura", f"{L(c0 + 1)}{r0 + k}")] = m
+        entradas[("Captura", f"{L(c0 + 2)}{r0 + k}")] = v
+    return entradas
+
+
+def cerca(errores, que, obtenido, esperado, tol=0.005):
+    if esperado is None:
+        if obtenido not in (None, ""):
+            errores.append(f"{que}: esperaba vacío, obtuvo {obtenido!r}")
+        return
+    if not isinstance(obtenido, (int, float)) or abs(float(obtenido) - float(esperado)) > tol:
+        errores.append(f"{que}: esperaba {float(esperado):.4f}, obtuvo {obtenido!r}")
+
+
+def probar_depreciacion(b: Banco):
+    import referencia
+    m = generador("papel-de-trabajo-depreciacion-fiscal")
+    I = generador("inpc")
+    A, P = m.ARCHIVO, "depreciacion"
+    cat = {n: (p / 100, tope, auto) for n, p, _, _, tope, auto in m.CATALOGO}
+    for esc in casos("anuales")["depreciacion"]:
+        crit = esc.get("criterio", I.CRITERIOS[0])
+        red = esc.get("redondeo", I.REDONDEO[0])
+        if esc.get("usar_ejemplo"):
+            ej, acts = m.EJERCICIO, [dict(desc=e[0], tipo=e[1], pct=e[2], adq=e[3], uso=e[4], moi=e[5], acumulada=e[6],
+                                          baja=e[7], motivo=e[8]) for e in m.EJEMPLO]
+        else:
+            ej = esc["ejercicio"]
+            acts = [dict(a, adq=fecha(a["adq"]), uso=fecha(a["uso"]) if a.get("uso") else None,
+                         baja=fecha(a["baja"]) if a.get("baja") else None) for a in esc["activos"]]
+        extra = [tuple(x) for x in esc.get("inpc_extra", [])]
+        inpc = referencia.inpc_tabla(RAIZ / "datos" / "inpc.json", {(a, mm): v for a, mm, v in extra})
+        ref = [dict(pct_max=cat[a["tipo"]][0], pct=a.get("pct"), tope=cat[a["tipo"]][1], auto=cat[a["tipo"]][2],
+                    adq=a["adq"], uso=a.get("uso"), moi=a["moi"], acumulada=a.get("acumulada"), baja=a.get("baja"),
+                    motivo=a.get("motivo")) for a in acts]
+        esperado = referencia.depreciacion(ref, ej, inpc, 1 if crit == I.CRITERIOS[1] else 0, red == I.REDONDEO[1])
+        entradas = {("Captura", "D7"): ej, ("Captura", "D8"): crit, ("Captura", "D9"): red}
+        if extra or not esc.get("usar_ejemplo"):
+            entradas.update(bloque_inpc(A, extra))
+        if not esc.get("usar_ejemplo"):
+            for k in range(m.N_ACT):
+                a = acts[k] if k < len(acts) else {}
+                r = m.F0 + k
+                for col, clave in zip("CDEFGHIJK", ["desc", "tipo", "pct", "adq", "uso", "moi", "acumulada", "baja", "motivo"]):
+                    entradas[("Captura", f"{col}{r}")] = a.get(clave)
+
+        def revisar(wb, esperado=esperado):
+            e, ws = [], wb["Cálculo"]
+            for k, x in enumerate(esperado):
+                r = m.F0 + k
+                cerca(e, f"activo {k + 1}: acumulada", ws[f"H{r}"].value, x["acumulada"])
+                cerca(e, f"activo {k + 1}: deducción histórica", ws[f"K{r}"].value, x["deduccion"])
+                cerca(e, f"activo {k + 1}: factor", ws[f"P{r}"].value, x["factor"], 0.00005)
+                cerca(e, f"activo {k + 1}: deducción actualizada", ws[f"Q{r}"].value, x["actualizada"])
+            cerca(e, "total actualizado en «Resumen»", wb["Resumen"]["E14"].value, sum(x["actualizada"] for x in esperado))
+            sin_errores_de_formula(wb, e)
+            return e[:8]
+        b.variante(A, esc["nombre"], entradas, revisar, P)
+    b.variante(A, "El ejemplo de la plantilla, sin errores de fórmula", {},
+               lambda wb: (lambda e: (sin_errores_de_formula(wb, e), e)[1])([]), P)
+
+
+def probar_ajuste(b: Banco):
+    import referencia
+    m = generador("papel-de-trabajo-ajuste-anual-por-inflacion")
+    I = generador("inpc")
+    A, P = m.ARCHIVO, "ajuste"
+    for esc in casos("anuales")["ajuste"]:
+        red = esc.get("redondeo", I.REDONDEO[0])
+        if esc.get("usar_ejemplo"):
+            ej, pm, cred, deu = m.EJERCICIO, 1, [x[2] for x in m.CREDITOS], [x[2] for x in m.DEUDAS]
+        else:
+            ej, pm, cred, deu = esc["ejercicio"], esc["primer_mes"], esc["creditos"], esc["deudas"]
+        extra = [tuple(x) for x in esc.get("inpc_extra", [])]
+        inpc = referencia.inpc_tabla(RAIZ / "datos" / "inpc.json", {(a, mm): v for a, mm, v in extra})
+        tc = [sum((c[i] or 0) for c in cred) for i in range(12)]
+        td = [sum((c[i] or 0) for c in deu) for i in range(12)]
+        esperado = referencia.ajuste_anual(tc, td, ej, pm, inpc, red == I.REDONDEO[1])
+        entradas = {("Captura", "C7"): ej, ("Captura", "C8"): pm, ("Captura", "C9"): red}
+        entradas.update(bloque_inpc(A, extra))
+        if not esc.get("usar_ejemplo"):
+            for r0, filas in ((m.R_CRED, cred), (m.R_DEU, deu)):
+                for k in range(m.N_CON):
+                    for i, col in enumerate(m.COLS):
+                        entradas[("Captura", f"{col}{r0 + k}")] = filas[k][i] if k < len(filas) else None
+
+        def revisar(wb, esperado=esperado):
+            e, ws = [], wb["Resultado"]
+            cerca(e, "saldo promedio de créditos", ws["C20"].value, esperado["promedio_creditos"])
+            cerca(e, "saldo promedio de deudas", ws["D20"].value, esperado["promedio_deudas"])
+            cerca(e, "factor de ajuste anual", ws["D25"].value, esperado["factor"], 0.00005)
+            cerca(e, "ajuste acumulable", ws["D29"].value, esperado["acumulable"])
+            cerca(e, "ajuste deducible", ws["D30"].value, esperado["deducible"])
+            sin_errores_de_formula(wb, e)
+            return e
+        b.variante(A, esc["nombre"], entradas, revisar, P)
+    b.variante(A, "El ejemplo de la plantilla (falta el INPC de diciembre de 2026): lo avisa y no calcula el ajuste", {},
+               lambda wb: (lambda e: (contiene(e, "aviso", wb["Resultado"]["B32"].value, "Falta el INPC"),
+                                      igual(e, "ajuste deducible", wb["Resultado"]["D30"].value, 0),
+                                      sin_errores_de_formula(wb, e), e)[-1])([]), P)
+
+
+def probar_personas_morales(b: Banco):
+    import referencia
+    m = generador("papel-de-trabajo-anual-personas-morales")
+    I = generador("inpc")
+    A, P = m.ARCHIVO, "morales"
+    N = nombres(A)
+    ejemplo = {nom: v for nom, _, _, v in m.CAPTURA if nom} | {nom: v for nom, _, fx, v in m.CONCILIACION if nom and not fx}
+    for esc in casos("anuales")["personas_morales"]:
+        crit = esc.get("criterio", I.CRITERIOS[0])
+        red = esc.get("redondeo", I.REDONDEO[0])
+        extra = [tuple(x) for x in esc.get("inpc_extra", [])]
+        inpc = referencia.inpc_tabla(RAIZ / "datos" / "inpc.json", {(a, mm): v for a, mm, v in extra})
+        if esc.get("usar_ejemplo"):
+            cap = dict(ejemplo, CufinSaldo=m.CUFIN_EJ[0], CufinFecha=m.CUFIN_EJ[1], CucaSaldo=m.CUCA_EJ[0], CucaFecha=m.CUCA_EJ[1])
+            perdidas = [{"origen": o, "historica": h, "remanente": rm, "fecha": f} for o, h, rm, f in m.PERDIDAS]
+            cufin_mov, cuca_mov, ej = m.CUFIN_EJ[2], m.CUCA_EJ[2], m.EJERCICIO
+        else:
+            cap = {k: (fecha(v) if k.endswith("Fecha") else v) for k, v in esc["captura"].items()}
+            perdidas = [dict(p, fecha=fecha(p["fecha"]) if p.get("fecha") else None) for p in esc["perdidas"]]
+            cufin_mov, cuca_mov, ej = esc["cufin_mov"], esc["cuca_mov"], esc["ejercicio"]
+        c = dict(cap, ejercicio=ej, desfase=1 if crit == I.CRITERIOS[1] else 0, redondear=red == I.REDONDEO[1],
+                 perdidas=perdidas, cufin_mov=cufin_mov, cuca_mov=cuca_mov)
+        esperado = referencia.anual_pm(c, inpc)
+        entradas = {N["Ejercicio"]: ej, N["CriterioINPC"]: crit, N["Diezmilesimo"]: red}
+        entradas.update(bloque_inpc(A, extra))
+        if not esc.get("usar_ejemplo"):
+            for nom in list(ejemplo) + ["CufinSaldo", "CufinFecha", "CucaSaldo", "CucaFecha", "Cufin10"]:
+                v = cap.get(nom)
+                if nom == "NoDisminuyeron":
+                    v = v or "Sí"
+                entradas[N[nom]] = v
+            for k in range(m.N_PER):
+                p = perdidas[k] if k < len(perdidas) else {}
+                r = 8 + k
+                for col, clave in zip("BCDE", ["origen", "historica", "remanente", "fecha"]):
+                    entradas[("Pérdidas", f"{col}{r}")] = p.get(clave)
+            for pref, movs in (("CufinMov", cufin_mov), ("CucaMov", cuca_mov)):
+                r0 = int(N[pref][1][1:])
+                for k in range(m.N_MOV):
+                    mv = movs[k] if k < len(movs) else (None, None, None)
+                    for col, v in zip("BCD", mv):
+                        entradas[("Captura", f"{col}{r0 + k}")] = v
+
+        def revisar(wb, x=esperado, es_ejemplo=bool(esc.get("usar_ejemplo"))):
+            e, ws = [], wb["Resultado"]
+            for celda, clave in (("D24", "diferencia"), ("D26", "utilidad"), ("D27", "perdida"), ("D29", "aplicadas"),
+                                 ("D30", "resultado"), ("D32", "isr"), ("D35", "saldo"), ("D36", "a_pesos"), ("D37", "favor")):
+                cerca(e, clave, ws[celda].value, x[clave])
+            cerca(e, "coeficiente", ws["D41"].value, x["coeficiente"], 0.00005)
+            cerca(e, "base de la PTU", wb["PTU"]["D9"].value, x["base_ptu"])
+            cerca(e, "PTU por repartir", wb["PTU"]["D11"].value, x["ptu"])
+            if es_ejemplo:
+                cerca(e, "diferencia de la conciliación (cero en el ejemplo)", wb["Conciliación"]["D25"].value, 0)
+            else:
+                cerca(e, "conciliación contra el cálculo fiscal", wb["Conciliación"]["D24"].value, x["diferencia"])
+            cu = wb["CUFIN y CUCA"]
+            filas = {cu[f"B{r}"].value: cu[f"I{r}"].value for r in range(5, 80) if cu[f"B{r}"].value}
+            cerca(e, "utilidad fiscal neta", filas.get("Utilidad fiscal neta del ejercicio (negativa: disminuye la cuenta)"), x["ufin"])
+            cerca(e, "CUFIN al cierre", filas.get("Saldo de la CUFIN al cierre del ejercicio"), x["cufin"])
+            cerca(e, "CUCA al cierre", filas.get("Saldo de la CUCA al cierre del ejercicio"), x["cuca"])
+            sin_errores_de_formula(wb, e)
+            return e[:10]
+        b.variante(A, esc["nombre"], entradas, revisar, P)
+
+
+def probar_personas_fisicas(b: Banco):
+    import referencia
+    from decimal import Decimal
+    m = generador("papel-de-trabajo-anual-personas-fisicas")
+    A, P = m.ARCHIVO, "fisicas"
+    N = nombres(A)
+    tar = [t for t in json.loads((RAIZ / "datos" / "tarifas-isr.json").read_text(encoding="utf-8"))["registros"]
+           if t["tarifa"] == "anual" and t["ejercicio"] == 2026]
+    renglones = [(Decimal(t["limite_inferior_mxn"]), Decimal(t["cuota_fija_mxn"]), Decimal(t["tasa_excedente_pct"]) / 100) for t in tar]
+    uma = Decimal(next(u for u in json.loads((RAIZ / "datos" / "uma.json").read_text(encoding="utf-8"))["registros"]
+                       if u["anio"] == 2026)["anual_mxn"])
+    sms = [s for s in json.loads((RAIZ / "datos" / "salarios-minimos.json").read_text(encoding="utf-8"))["registros"] if s["anio"] == 2026]
+    smg = Decimal(next(s for s in sms if "ZSMG" in s["zona"])["diario_mxn"])
+    smf = Decimal(next(s for s in sms if "ZLFN" in s["zona"])["diario_mxn"])
+    topes = dict(m.COLEGIATURAS)
+    ejemplo = {nom: v for nom, _, _, v, _ in m.CAPTURA if nom}
+    for esc in casos("anuales")["personas_fisicas"]:
+        if esc.get("usar_ejemplo"):
+            cap, alumnos = ejemplo, [(n, p) for _, n, p in m.ALUMNOS]
+        else:
+            cap, alumnos = esc["captura"], [tuple(a) for a in esc["alumnos"]]
+        esperado = referencia.anual_pf(dict(cap, alumnos=alumnos), renglones, uma, smg, smf, topes)
+        entradas = {}
+        if not esc.get("usar_ejemplo"):
+            for nom in ejemplo:
+                v = cap.get(nom)
+                if nom in ("ArrOpcion", "DivAcredita") and v is None:
+                    v = "Sí"
+                entradas[N[nom]] = v
+            r0 = int(N["ColAlumno"][1][1:])
+            for k in range(m.N_ALUMNOS):
+                a = alumnos[k] if k < len(alumnos) else (None, None)
+                entradas[("Captura", f"B{r0 + k}")] = f"Alumno {k + 1}" if a[0] else None
+                entradas[("Captura", f"C{r0 + k}")] = a[0]
+                entradas[("Captura", f"D{r0 + k}")] = a[1]
+
+        def revisar(wb, x=esperado):
+            e, ws = [], wb["Resultado"]
+            for celda, clave in (("D18", "suma"), ("D29", "tope"), ("D33", "personales"), ("D36", "colegiaturas"),
+                                 ("D38", "base"), ("D44", "isr"), ("D51", "acreditable"), ("D53", "cargo"), ("D54", "a_pesos"),
+                                 ("D55", "favor")):
+                cerca(e, clave, ws[celda].value, x[clave])
+            sin_errores_de_formula(wb, e)
+            return e
+        b.variante(A, esc["nombre"], entradas, revisar, P)
+    from decimal import Decimal as D
+    tabla = [(D(t["ingresos_anuales_hasta_mxn"]), D(t["tasa_pct"]) / 100)
+             for t in json.loads((RAIZ / "datos" / "tarifa-resico-personas-fisicas-anual.json").read_text(encoding="utf-8"))["registros"]
+             if t["ejercicio"] == 2026]
+    for esc in casos("anuales")["resico"]:
+        ing, pag, ret = m.RESICO_EJ if esc.get("usar_ejemplo") else (esc["ingresos"], esc["pagos"], esc["retenido"])
+        x = referencia.resico_anual(ing, pag, ret, tabla)
+        entradas = {} if esc.get("usar_ejemplo") else {("RESICO", "D6"): ing, ("RESICO", "D7"): pag, ("RESICO", "D8"): ret}
+
+        def revisar(wb, x=x):
+            e, ws = [], wb["RESICO"]
+            if x is None:
+                contiene(e, "aviso", ws["B16"].value, "tres millones quinientos mil")
+                igual(e, "tasa", ws["D9"].value, None)
+            else:
+                cerca(e, "tasa", ws["D9"].value, x["tasa"], 0.00001)
+                cerca(e, "ISR anual", ws["D10"].value, x["isr"])
+                cerca(e, "a cargo", ws["D12"].value, x["cargo"])
+                cerca(e, "a favor", ws["D14"].value, x["favor"])
+            return e
+        b.variante(A, f"RESICO: {esc['nombre']}", entradas, revisar, "resico")
+
+
+def probar_honorarios(b: Banco):
+    import referencia
+    m = generador("calculadora-de-honorarios-del-despacho")
+    A, P = m.ARCHIVO, "honorarios"
+    N = nombres(A)
+    for esc in casos("anuales")["honorarios"]:
+        factores = dict(m.FACTORES)
+        factores.update(esc.get("factores", {}))
+        clientes = [{"nombre": c[0], "regimen": c[1], "cfdi": c[2], "trab": c[3],
+                     "tareas": {f: c[4 + i] == "Sí" for i, f in enumerate(m.FLAGS)}, "extra": c[11], "honorario": c[12]}
+                    for c in m.CLIENTES]
+        if esc.get("cliente_extra"):
+            clientes.append(esc["cliente_extra"])
+        c = {"equipo": m.EQUIPO, "gastos": m.GASTOS, "min": {t[0]: t[3] for t in m.TAREAS}, "factores": factores,
+             "margen": esc.get("margen", 0.30), "minimo": esc.get("minimo", 1500) if "minimo" in esc else 1500, "clientes": clientes}
+        x = referencia.honorarios(c)
+        entradas = {}
+        if not esc.get("usar_ejemplo"):
+            entradas[N["Margen"]] = c["margen"]
+            entradas[N["Minimo"]] = c["minimo"]
+            wbt = load_workbook(PLANTILLAS / A)["Tareas"]
+            for r in range(1, 40):
+                if wbt[f"B{r}"].value in esc.get("factores", {}):
+                    entradas[("Tareas", f"D{r}")] = esc["factores"][wbt[f"B{r}"].value]
+            if esc.get("cliente_extra"):
+                ce, r = esc["cliente_extra"], 7 + len(m.CLIENTES)
+                vals = [ce["nombre"], ce["regimen"], ce["cfdi"], ce["trab"]] + ["Sí" if ce["tareas"].get(f) else "No" for f in m.FLAGS] \
+                    + [ce["extra"], ce["honorario"]]
+                for col, v in zip("BCDEFGHIJKLMN", vals):
+                    entradas[("Clientes", f"{col}{r}")] = v
+
+        def revisar(wb, x=x, n=len(clientes)):
+            e = []
+            cerca(e, "costo por hora", wb["Despacho"][N["CostoHora"][1]].value, x["costo_hora"])
+            ws = wb["Clientes"]
+            for k, cl in enumerate(x["clientes"]):
+                r = 7 + k
+                cerca(e, f"cliente {k + 1}: horas", ws[f"O{r}"].value, cl["horas"])
+                cerca(e, f"cliente {k + 1}: costo", ws[f"P{r}"].value, cl["costo"])
+                cerca(e, f"cliente {k + 1}: precio sugerido", ws[f"Q{r}"].value, cl["precio"])
+                cerca(e, f"cliente {k + 1}: diferencia", ws[f"R{r}"].value, cl["dif"])
+            t = wb["Tablero"]
+            igual(e, "clientes en la cartera", t["F5"].value, n)
+            igual(e, "clientes que cuestan más de lo que pagan", t["F13"].value, sum(1 for cl in x["clientes"] if cl["dif"] < 0))
+            peor = min(x["clientes"], key=lambda cl: cl["dif"])
+            cerca(e, "primer renglón del tablero (el peor)", t["F20"].value, peor["dif"])
+            sin_errores_de_formula(wb, e)
+            return e[:8]
+        b.variante(A, esc["nombre"], entradas, revisar, P)
+
+
 # ------------------------------------------------------------------------------------------------------ Word
 
 def probar_docx(b: Banco):
@@ -553,7 +873,7 @@ def probar_al_dia(b: Banco):
     """Las plantillas publicadas son las que producen los generadores de hoy (mismas fórmulas y valores)."""
     import importlib.util
     for script in sorted((RAIZ / "generar").glob("*.py")):
-        if script.name in ("comun.py", "documento.py", "inhabiles.py", "todo.py", "vistas.py"):
+        if script.name in ("comun.py", "documento.py", "inhabiles.py", "inpc.py", "todo.py", "vistas.py"):
             continue
         spec = importlib.util.spec_from_file_location(script.stem.replace("-", "_"), script)
         m = importlib.util.module_from_spec(spec)
@@ -581,7 +901,8 @@ def probar_al_dia(b: Banco):
 
 
 PRUEBAS = {"plazos": probar_plazos, "recargos": probar_recargos, "iva": probar_iva, "cartera": probar_cartera, "rfc": probar_rfc, "isr": probar_isr,
-           "word": probar_docx, "al-dia": probar_al_dia}
+           "depreciacion": probar_depreciacion, "ajuste": probar_ajuste, "morales": probar_personas_morales,
+           "fisicas": probar_personas_fisicas, "honorarios": probar_honorarios, "word": probar_docx, "al-dia": probar_al_dia}
 
 
 def main():

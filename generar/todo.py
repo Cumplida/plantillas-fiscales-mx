@@ -16,7 +16,7 @@ sys.path.insert(0, str(AQUI))
 
 from comun import guardar  # noqa: E402
 
-NO_SON = {"comun.py", "documento.py", "inhabiles.py", "todo.py", "vistas.py"}
+NO_SON = {"comun.py", "documento.py", "inhabiles.py", "inpc.py", "todo.py", "vistas.py"}
 
 
 def main():

@@ -25,6 +25,11 @@ PAGINA_VISTA = {
     "papel-de-trabajo-iva-mensual": 5,
     "validar-lista-de-rfc": 3,
     "isr-sueldos-y-salarios": 5,
+    "papel-de-trabajo-anual-personas-morales": 7,
+    "papel-de-trabajo-anual-personas-fisicas": 5,
+    "papel-de-trabajo-ajuste-anual-por-inflacion": 5,
+    "papel-de-trabajo-depreciacion-fiscal": 7,
+    "calculadora-de-honorarios-del-despacho": 7,
     "solicitud-de-documentos-al-cliente": 1,
     "carta-de-encargo-del-despacho": 1,
 }
