@@ -143,18 +143,30 @@ def construir():
              "actualización.", ley("LISR 78")),
             ("LFT 117 y 120: los trabajadores participan con el por ciento que fija la Comisión Nacional; la utilidad es "
              "la renta gravable de la LISR.", "https://cumplida.com/biblioteca/ley/lft/120?fecha=2026-12-31"),
-            ("CFF 17-A (factor de actualización, factor 1 si resulta menor, diezmilésimo) y CFF 20 (ajuste a pesos para "
-             "pagar).", ley("CFF 17-A")),
+            ("LISR 6, fr. II: el factor de actualización es el INPC del mes más reciente del periodo entre el del mes más "
+             "antiguo (jurisprudencias 2a./J. 29/2000 y 2a./J. 30/2000 de la Segunda Sala, registros 192103 y 192102). "
+             "Cada actualización nombra su periodo: pérdidas, LISR 57; CUFIN, LISR 77; CUCA, LISR 78.", ley("LISR 6")),
+            ("CFF 17-A (factor 1 si resulta menor; factores y coeficientes hasta el diezmilésimo, último párrafo) y CFF 20 "
+             "(ajuste a pesos para pagar).", ley("CFF 17-A")),
             ("Reforma de 2027 (artículos 78-A a 78-E de la LISR y otros cambios): rige desde el 1 de enero de 2027 y no "
              "se aplica al ejercicio 2026. La biblioteca no tiene texto de esos artículos al 31 de diciembre de 2026.", REFORMA),
         ],
         [
             "Los límites nuevos a deducciones y pérdidas de los artículos 78-A a 78-E de la LISR entran en vigor en 2027: "
             "esta plantilla no los aplica al ejercicio 2026. Qué cambia: cumplida.com/reforma-fiscal-2027.",
-            "Los índices del factor de las pérdidas, la CUFIN y la CUCA: la LISR nombra el periodo y el CFF 17-A, primer "
-            "párrafo, dice cómo se obtiene el factor de un periodo (INPC del mes anterior al más reciente entre el del mes "
-            "anterior al más antiguo). Por omisión toma los de los meses que nombra la LISR; elija el otro criterio en "
-            "«Captura» si es el que usted sostiene.",
+            "Los índices del factor: el artículo 6, fracción II, de la LISR da el factor (INPC del mes más reciente del "
+            "periodo entre el del mes más antiguo) y cada artículo nombra su periodo. Pérdidas (LISR 57): diciembre entre "
+            "julio del ejercicio en que ocurrió; después, junio del ejercicio en que se aplica entre el mes de la última "
+            "actualización. CUFIN (LISR 77) y CUCA (LISR 78): del mes de la última actualización al del movimiento y al "
+            "cierre. El primer párrafo del CFF 17-A (INPC del mes anterior) no da el factor de estas actualizaciones (2a./J. "
+            "29/2000 y 2a./J. 30/2000). Hasta la versión 1.2.0 la plantilla ofrecía ese criterio como opción; ya no.",
+            "Ganancia por enajenación de activos fijos (renglón de «Captura»): la LISR la acumula (artículo 18, fracción "
+            "IV) y, por separado, deja deducir en el año de la venta la parte aún no deducida del bien (artículo 31, sexto "
+            "párrafo). La hoja de depreciación de estas plantillas ya deduce esa parte aún no deducida del activo vendido, "
+            "y su total entra en «Deducción de inversiones». Si la ganancia que usted captura ya resta ese saldo pendiente "
+            "(precio menos monto pendiente de deducir), quítelo de la deducción de inversiones; si deja la deducción como "
+            "sale de la hoja, no lo reste otra vez al calcular la ganancia. Restarlo en los dos lugares lo deduce dos "
+            "veces. Los automóviles parcialmente deducibles no deducen esa parte (LISR 31, penúltimo párrafo).",
             "Si la PTU pagada es mayor que la diferencia entre ingresos y deducciones, la utilidad fiscal es cero y el "
             "excedente no genera pérdida: el artículo 57 sólo incrementa con la PTU la pérdida que resulta de deducciones "
             "mayores que los ingresos. El coeficiente usa la utilidad fiscal del artículo 9, fracción I (después de la PTU).",
@@ -209,7 +221,7 @@ def construir():
     nombre(wb, "Contribuyente", "Captura!$C$5")
     nombre(wb, "RFCContribuyente", "Captura!$C$6")
     nombre(wb, "Ejercicio", "Captura!$C$7")
-    I.captura_criterios(wb, cap, 8, col_etq="B", col_val="C", union_val="D", col_aux="F")
+    I.captura_criterios(wb, cap, 8, col_etq="B", col_val="C", union_val="D")
     unir(cap, "B10:D10", "Los límites de los artículos 78-A a 78-E de la LISR rigen desde 2027: no se aplican al ejercicio "
                          "2026. Vea qué cambia en cumplida.com/reforma-fiscal-2027.", "aviso")
     alto(cap, 10, 30)
@@ -356,7 +368,7 @@ def construir():
 
         def f(expr):
             return f'=IF({vac},"",{expr})'
-        jul, dic = f"(B{rr}*12+6-DesfaseINPC)", f"(B{rr}*12+11-DesfaseINPC)"
+        jul, dic = f"(B{rr}*12+6)", f"(B{rr}*12+11)"
         pon(per, f"R{rr}", f(f"IF(AND(B{rr}<Ejercicio,Ejercicio-B{rr}<=10),1,0)"), "formula", "0")
         pon(per, f"F{rr}", f(f'IF(ISNUMBER(D{rr}),"",IF(OR({I.valor(jul)}=0,{I.valor(dic)}=0),"",MAX(1,{I.ajustar(f"{I.valor(dic)}/{I.valor(jul)}")})))'),
             "formula", "0.0000")
@@ -364,8 +376,8 @@ def construir():
         pon(per, f"H{rr}", f(f'IF(ISNUMBER(D{rr}),D{rr},G{rr})'), "formula", FMT_PESOS)
         pon(per, f"Q{rr}", f(f'IF(ISNUMBER(D{rr}),IF(ISNUMBER(E{rr}),YEAR(E{rr})*12+MONTH(E{rr})-1,""),B{rr}*12+11)'), "formula", "0")
         pon(per, f"S{rr}", f("Ejercicio*12+5"), "formula", "0")
-        pon(per, f"I{rr}", f(f'IF(OR(R{rr}=0,Q{rr}=""),"",{I.valor(f"Q{rr}-DesfaseINPC")})'), "formula", "0.000;-0.000;\"falta\"")
-        pon(per, f"J{rr}", f(f'IF(R{rr}=0,"",{I.valor(f"S{rr}-DesfaseINPC")})'), "formula", "0.000;-0.000;\"falta\"")
+        pon(per, f"I{rr}", f(f'IF(OR(R{rr}=0,Q{rr}=""),"",{I.valor(f"Q{rr}")})'), "formula", "0.000;-0.000;\"falta\"")
+        pon(per, f"J{rr}", f(f'IF(R{rr}=0,"",{I.valor(f"S{rr}")})'), "formula", "0.000;-0.000;\"falta\"")
         pon(per, f"K{rr}", f(f'IF(OR(R{rr}=0,N(I{rr})=0,N(J{rr})=0),"",MAX(1,{I.ajustar(f"J{rr}/I{rr}")}))'), "formula", "0.0000")
         pon(per, f"L{rr}", f(f'IF(AND(ISNUMBER(K{rr}),ISNUMBER(H{rr})),ROUND(H{rr}*K{rr},2),0)'), "formula_b", FMT_PESOS)
         previas = f"SUM(M${P0}:M{rr - 1})" if k else "0"
@@ -375,8 +387,8 @@ def construir():
                f'&IF(AND(B{rr}<Ejercicio,Ejercicio-B{rr}>10),"Venció: más de diez ejercicios (LISR 57). ","")'
                f'&IF(AND(ISNUMBER(D{rr}),NOT(ISNUMBER(E{rr}))),"Escriba la fecha de la última actualización. ","")'
                f'&IF(AND(R{rr}=1,NOT(ISNUMBER(D{rr})),F{rr}=""),"Falta el INPC de julio o diciembre de "&B{rr}&". ","")'
-               f'&IF(AND(R{rr}=1,Q{rr}<>"",N(I{rr})=0),"Falta el INPC de "&{I.mes_texto(f"Q{rr}-DesfaseINPC")}&". ","")'
-               f'&IF(AND(R{rr}=1,N(J{rr})=0),"Falta el INPC de "&{I.mes_texto(f"S{rr}-DesfaseINPC")}&". ","")')
+               f'&IF(AND(R{rr}=1,Q{rr}<>"",N(I{rr})=0),"Falta el INPC de "&{I.mes_texto(f"Q{rr}")}&". ","")'
+               f'&IF(AND(R{rr}=1,N(J{rr})=0),"Falta el INPC de "&{I.mes_texto(f"S{rr}")}&". ","")')
         pon(per, f"O{rr}", f(obs), "formula_texto")
         per[f"O{rr}"].font = fuente(size=8)
         for col in "QRS":
@@ -622,8 +634,8 @@ def construir():
             pon(cuf, f"B{r}", f'=IF({vacio},"",{tipo})', "formula_texto")
             cuf[f"B{r}"].font = fuente(size=8)
             pon(cuf, f"C{r}", f'=IF({vacio},"",{mes})', "formula_c", "0")
-            pon(cuf, f"D{r}", f'=IF({vacio},"",{I.valor(f"{ant}-DesfaseINPC")})', "formula", "0.000;-0.000;\"falta\"")
-            pon(cuf, f"E{r}", f'=IF({vacio},"",{I.valor(f"{ms}-DesfaseINPC")})', "formula", "0.000;-0.000;\"falta\"")
+            pon(cuf, f"D{r}", f'=IF({vacio},"",{I.valor(f"{ant}")})', "formula", "0.000;-0.000;\"falta\"")
+            pon(cuf, f"E{r}", f'=IF({vacio},"",{I.valor(f"{ms}")})', "formula", "0.000;-0.000;\"falta\"")
             pon(cuf, f"F{r}", f'=IF({vacio},"",IF(OR(D{r}=0,E{r}=0),"",MAX(1,{I.ajustar(f"E{r}/D{r}")})))', "formula", "0.0000")
             pon(cuf, f"G{r}", f'=IF({vacio},"",IF(AND(ISNUMBER(F{r}),ISNUMBER(L{r - 1})),ROUND(L{r - 1}*F{r},2),""))', "formula", FMT_PESOS)
             if fin:
@@ -669,8 +681,8 @@ def construir():
     r += 1
     rango = f"I{ini_cufin}:I{fin_cufin} I{ini_cuca}:I{fin_cuca}"
     unir(cuf, f"B{r}:I{r}", f'=IF(OR(NOT(ISNUMBER(I{fin_cufin})),NOT(ISNUMBER(I{fin_cuca}))),'
-                            + lit("Falta un INPC para actualizar una cuenta (el de diciembre de 2026, o el de noviembre si "
-                                  "eligió el mes anterior, se publica en el DOF): escríbalo en «Captura».") + ',"")', "aviso")
+                            + lit("Falta un INPC para actualizar una cuenta (el de diciembre de 2026 se publica en el DOF en "
+                                  "enero de 2027): escríbalo en «Captura».") + ',"")', "aviso")
     alto(cuf, r, 30)
     r += 1
     unir(cuf, f"B{r}:I{r}", "Cada saldo se actualiza desde el mes de su última actualización hasta el mes del movimiento y, al "

@@ -12,7 +12,9 @@ from comun import (FMT_FECHA, MESES, alto, alto_para, anchos, cargar_json, enlaz
                    validar_numero)
 
 N_EXTRA = 10  # renglones para los INPC que no trae la hoja «INPC»
-CRITERIOS = ["Meses que nombra la LISR", "Mes anterior (CFF 17-A, primer párrafo)"]
+# Un solo criterio para los índices del factor: el de la LISR (art. 6, fr. II; 2a./J. 29/2000 y 2a./J. 30/2000).
+# Hasta la versión 1.2.0 había una segunda opción, «Mes anterior (CFF 17-A)», que no corresponde a estas actualizaciones.
+CRITERIOS = ["Meses que nombra la LISR (art. 6, fr. II)"]
 REDONDEO = ["Truncar al diezmilésimo", "Redondear al diezmilésimo"]
 POR_PUBLICAR = [(2026, 11), (2026, 12)]  # los que el ejercicio 2026 necesita y aún no se publican
 
@@ -117,12 +119,10 @@ def ajustar(expr):
     return f'IF(Diezmilesimo="{REDONDEO[1]}",ROUND({expr},4),TRUNC({expr},4))'
 
 
-def captura_criterios(wb, ws, fila, col_etq="B", col_val="D", union_etq=None, union_val=None, col_aux=None):
-    """Dos renglones de captura: criterio de los INPC del factor y truncar o redondear. Define los nombres."""
+def captura_criterios(wb, ws, fila, col_etq="B", col_val="D", union_etq=None, union_val=None):
+    """Dos renglones de captura: los índices del factor (fijo: los de la LISR) y truncar o redondear. Define los nombres."""
     from comun import validar_lista
-    filas = [(fila, "Índices del factor de actualización", CRITERIOS[0], CRITERIOS, "CriterioINPC",
-              "Meses que nombra la LISR: INPC del mes final del periodo entre el del mes inicial. Mes anterior: los del "
-              "mes anterior a cada uno, como el primer párrafo del CFF 17-A."),
+    filas = [(fila, "Índices del factor de actualización", CRITERIOS[0], None, "CriterioINPC", None),
              (fila + 1, "Factores y coeficientes hasta el diezmilésimo", REDONDEO[0], REDONDEO, "Diezmilesimo",
               "CFF 17-A, último párrafo. Truncar o redondear al cuarto decimal.")]
     for r, et, v, ops, nom, msg in filas:
@@ -130,13 +130,11 @@ def captura_criterios(wb, ws, fila, col_etq="B", col_val="D", union_etq=None, un
             unir(ws, f"{col_etq}{r}:{union_etq}{r}", et, "etiqueta")
         else:
             pon(ws, f"{col_etq}{r}", et, "etiqueta")
-        pon(ws, f"{col_val}{r}", v, "entrada")
+        estilo = "entrada" if ops else "formula_texto"  # el criterio de los índices es fijo: no se captura
+        pon(ws, f"{col_val}{r}", v, estilo)
         if union_val:
-            unir(ws, f"{col_val}{r}:{union_val}{r}", v, "entrada")
-        validar_lista(ws, f"{col_val}{r}", ops, titulo=et[:32], mensaje=msg)
+            unir(ws, f"{col_val}{r}:{union_val}{r}", v, estilo)
+        if ops:
+            validar_lista(ws, f"{col_val}{r}", ops, titulo=et[:32], mensaje=msg)
         nombre(wb, nom, f"'{ws.title}'!${col_val}${r}")
-    # Meses que se recorren los índices (0 o 1), en una celda (Google Sheets no acepta nombres con fórmula).
-    col_aux = col_aux or chr(ord(col_val) + 1)
-    pon(ws, f"{col_aux}{fila}", f'=IF({col_val}{fila}="{CRITERIOS[1]}",1,0)', "nota_1", ";;;")
-    nombre(wb, "DesfaseINPC", f"'{ws.title}'!${col_aux}${fila}")
     return fila + 2

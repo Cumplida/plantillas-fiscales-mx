@@ -570,7 +570,6 @@ def probar_depreciacion(b: Banco):
     A, P = m.ARCHIVO, "depreciacion"
     cat = {n: (p / 100, tope, auto) for n, p, _, _, tope, auto in m.CATALOGO}
     for esc in casos("anuales")["depreciacion"]:
-        crit = esc.get("criterio", I.CRITERIOS[0])
         red = esc.get("redondeo", I.REDONDEO[0])
         if esc.get("usar_ejemplo"):
             ej, acts = m.EJERCICIO, [dict(desc=e[0], tipo=e[1], pct=e[2], adq=e[3], uso=e[4], moi=e[5], acumulada=e[6],
@@ -584,8 +583,8 @@ def probar_depreciacion(b: Banco):
         ref = [dict(pct_max=cat[a["tipo"]][0], pct=a.get("pct"), tope=cat[a["tipo"]][1], auto=cat[a["tipo"]][2],
                     adq=a["adq"], uso=a.get("uso"), moi=a["moi"], acumulada=a.get("acumulada"), baja=a.get("baja"),
                     motivo=a.get("motivo")) for a in acts]
-        esperado = referencia.depreciacion(ref, ej, inpc, 1 if crit == I.CRITERIOS[1] else 0, red == I.REDONDEO[1])
-        entradas = {("Captura", "D7"): ej, ("Captura", "D8"): crit, ("Captura", "D9"): red}
+        esperado = referencia.depreciacion(ref, ej, inpc, red == I.REDONDEO[1])
+        entradas = {("Captura", "D7"): ej, ("Captura", "D9"): red}
         if extra or not esc.get("usar_ejemplo"):
             entradas.update(bloque_inpc(A, extra))
         if not esc.get("usar_ejemplo"):
@@ -595,8 +594,10 @@ def probar_depreciacion(b: Banco):
                 for col, clave in zip("CDEFGHIJK", ["desc", "tipo", "pct", "adq", "uso", "moi", "acumulada", "baja", "motivo"]):
                     entradas[("Captura", f"{col}{r}")] = a.get(clave)
 
-        def revisar(wb, esperado=esperado):
+        def revisar(wb, esperado=esperado, fijos=esc.get("deduccion_esperada", {})):
             e, ws = [], wb["Cálculo"]
+            for k, v in fijos.items():  # cifra fija del caso, además del cálculo de referencia
+                cerca(e, f"activo {k}: deducción histórica fija del caso", ws[f"K{m.F0 + int(k) - 1}"].value, v)
             for k, x in enumerate(esperado):
                 r = m.F0 + k
                 cerca(e, f"activo {k + 1}: acumulada", ws[f"H{r}"].value, x["acumulada"])
@@ -659,7 +660,6 @@ def probar_personas_morales(b: Banco):
     N = nombres(A)
     ejemplo = {nom: v for nom, _, _, v in m.CAPTURA if nom} | {nom: v for nom, _, fx, v in m.CONCILIACION if nom and not fx}
     for esc in casos("anuales")["personas_morales"]:
-        crit = esc.get("criterio", I.CRITERIOS[0])
         red = esc.get("redondeo", I.REDONDEO[0])
         extra = [tuple(x) for x in esc.get("inpc_extra", [])]
         inpc = referencia.inpc_tabla(RAIZ / "datos" / "inpc.json", {(a, mm): v for a, mm, v in extra})
@@ -671,10 +671,10 @@ def probar_personas_morales(b: Banco):
             cap = {k: (fecha(v) if k.endswith("Fecha") else v) for k, v in esc["captura"].items()}
             perdidas = [dict(p, fecha=fecha(p["fecha"]) if p.get("fecha") else None) for p in esc["perdidas"]]
             cufin_mov, cuca_mov, ej = esc["cufin_mov"], esc["cuca_mov"], esc["ejercicio"]
-        c = dict(cap, ejercicio=ej, desfase=1 if crit == I.CRITERIOS[1] else 0, redondear=red == I.REDONDEO[1],
+        c = dict(cap, ejercicio=ej, redondear=red == I.REDONDEO[1],
                  perdidas=perdidas, cufin_mov=cufin_mov, cuca_mov=cuca_mov)
         esperado = referencia.anual_pm(c, inpc)
-        entradas = {N["Ejercicio"]: ej, N["CriterioINPC"]: crit, N["Diezmilesimo"]: red}
+        entradas = {N["Ejercicio"]: ej, N["Diezmilesimo"]: red}
         entradas.update(bloque_inpc(A, extra))
         if not esc.get("usar_ejemplo"):
             for nom in list(ejemplo) + ["CufinSaldo", "CufinFecha", "CucaSaldo", "CucaFecha", "Cufin10"]:
@@ -727,9 +727,6 @@ def probar_personas_fisicas(b: Banco):
     renglones = [(Decimal(t["limite_inferior_mxn"]), Decimal(t["cuota_fija_mxn"]), Decimal(t["tasa_excedente_pct"]) / 100) for t in tar]
     uma = Decimal(next(u for u in json.loads((RAIZ / "datos" / "uma.json").read_text(encoding="utf-8"))["registros"]
                        if u["anio"] == 2026)["anual_mxn"])
-    sms = [s for s in json.loads((RAIZ / "datos" / "salarios-minimos.json").read_text(encoding="utf-8"))["registros"] if s["anio"] == 2026]
-    smg = Decimal(next(s for s in sms if "ZSMG" in s["zona"])["diario_mxn"])
-    smf = Decimal(next(s for s in sms if "ZLFN" in s["zona"])["diario_mxn"])
     topes = dict(m.COLEGIATURAS)
     ejemplo = {nom: v for nom, _, _, v, _ in m.CAPTURA if nom}
     for esc in casos("anuales")["personas_fisicas"]:
@@ -737,7 +734,7 @@ def probar_personas_fisicas(b: Banco):
             cap, alumnos = ejemplo, [(n, p) for _, n, p in m.ALUMNOS]
         else:
             cap, alumnos = esc["captura"], [tuple(a) for a in esc["alumnos"]]
-        esperado = referencia.anual_pf(dict(cap, alumnos=alumnos), renglones, uma, smg, smf, topes)
+        esperado = referencia.anual_pf(dict(cap, alumnos=alumnos), renglones, uma, topes)
         entradas = {}
         if not esc.get("usar_ejemplo"):
             for nom in ejemplo:
@@ -752,9 +749,11 @@ def probar_personas_fisicas(b: Banco):
                 entradas[("Captura", f"C{r0 + k}")] = a[0]
                 entradas[("Captura", f"D{r0 + k}")] = a[1]
 
-        def revisar(wb, x=esperado):
+        def revisar(wb, x=esperado, fijos=esc.get("esperado", {})):
             e, ws = [], wb["Resultado"]
-            for celda, clave in (("D18", "suma"), ("D29", "tope"), ("D33", "personales"), ("D36", "colegiaturas"),
+            for clave, v in fijos.items():  # cifra fija del caso, además del cálculo de referencia
+                cerca(e, f"{clave} (cifra fija del caso)", ws[{"funerales": "D21", "retiro": "D32"}[clave]].value, v)
+            for celda, clave in (("D18", "suma"), ("D21", "funerales"), ("D32", "retiro"), ("D29", "tope"), ("D33", "personales"), ("D36", "colegiaturas"),
                                  ("D38", "base"), ("D44", "isr"), ("D51", "acreditable"), ("D53", "cargo"), ("D54", "a_pesos"),
                                  ("D55", "favor")):
                 cerca(e, clave, ws[celda].value, x[clave])

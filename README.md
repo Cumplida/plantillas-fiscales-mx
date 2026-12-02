@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://github.com/Cumplida/plantillas-fiscales-mx/actions/workflows/ci.yml"><img alt="Pruebas" src="https://img.shields.io/github/actions/workflow/status/Cumplida/plantillas-fiscales-mx/ci.yml?branch=main&label=pruebas&style=flat-square&labelColor=67645c&color=1a2b4a"></a>
   <a href="https://github.com/Cumplida/plantillas-fiscales-mx/blob/main/LICENSE"><img alt="Licencia" src="https://img.shields.io/badge/licencia-CC%20BY%204.0-1a2b4a?style=flat-square&labelColor=67645c"></a>
-  <a href="https://github.com/Cumplida/plantillas-fiscales-mx/blob/main/CHANGELOG.md"><img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-1.2.0-1a2b4a?style=flat-square&labelColor=67645c"></a>
+  <a href="https://github.com/Cumplida/plantillas-fiscales-mx/blob/main/CHANGELOG.md"><img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-1.2.1-1a2b4a?style=flat-square&labelColor=67645c"></a>
 </p>
 
 <p align="center">
@@ -132,14 +132,17 @@ en su versión vigente a esa fecha. Cada plantilla trae el suyo en la hoja «Lé
   [datos-fiscales-mx](https://github.com/Cumplida/datos-fiscales-mx). La misma cuenta, en línea, en
   [calculadoras-de-nomina-mx](https://cumplida.github.io/calculadoras-de-nomina-mx/).
 - **Anual de personas morales:** LISR 9, 14, 16 a 18, 25, 28 (fr. XXX), 57, 77 y 78 en su texto vigente al 31 de
-  diciembre de 2026; LFT 117 y 120 (renta gravable de la PTU); CFF 17-A y 20. Los artículos 78-A a 78-E de la LISR rigen
+  diciembre de 2026; LISR 6, fr. II (factor de actualización; 2a./J. 29/2000 y 30/2000); LFT 117 y 120 (renta gravable
+  de la PTU); CFF 17-A (diezmilésimo) y 20. Los artículos 78-A a 78-E de la LISR rigen
   desde 2027 y no se aplican al ejercicio 2026 ([qué cambia en 2027](https://cumplida.com/reforma-fiscal-2027)).
-- **Ajuste anual por inflación:** LISR 44, 45 y 46; CFF 17-A, último párrafo.
+- **Ajuste anual por inflación:** LISR 44 (factor de ajuste anual, fr. III), 45 y 46; CFF 17-A, último párrafo.
 - **Depreciación fiscal:** LISR 31 a 36 (montos de automóviles y aviones en el texto vigente hasta el 31 de diciembre de
-  2026); CFF 17-A. INPC de la biblioteca abierta recargos-y-actualizacion.
+  2026); LISR 6, fr. II (factor de actualización); CFF 17-A (diezmilésimo). INPC de la biblioteca abierta
+  recargos-y-actualizacion.
 - **Anual de personas físicas:** LISR 106, 109, 113-E y 113-F (RESICO), 115, 116, 134, 135, 140, 151, 152 y 185, y los
   artículos 1.8 y 1.10 del Decreto que compila diversos beneficios fiscales (colegiaturas); tarifa anual de 2026 del
-  Anexo 8 de la RMF, UMA, salarios mínimos y tabla anual del RESICO de
+  Anexo 8 de la RMF, UMA (también para los topes de funerales y de retiro, por el tercero transitorio del decreto de
+  desindexación del salario mínimo, DOF del 27 de enero de 2016) y tabla anual del RESICO de
   [datos-fiscales-mx](https://github.com/Cumplida/datos-fiscales-mx).
 - **Calculadora de honorarios:** no usa ninguna disposición: es de gestión, y todo lo escribe el despacho.
 - **Validar RFC:** reglas 2.7.1.21 y 2.7.1.23 de la RMF para 2026 (RFC genéricos) y el algoritmo del dígito verificador

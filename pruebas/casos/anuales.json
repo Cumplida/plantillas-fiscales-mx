@@ -2,8 +2,7 @@
   "descripcion": "Escenarios inventados para los papeles de trabajo de la segunda tanda (anual de personas morales y físicas, ajuste anual por inflación, depreciación fiscal y honorarios). Los valores esperados los calcula pruebas/referencia.py con aritmética decimal; aquí sólo van las entradas. Los INPC de «inpc_extra» son valores de prueba, no oficiales: sirven para probar la plantilla con meses que todavía no se publican (o anteriores a julio de 2018).",
   "depreciacion": [
     {
-      "nombre": "Ejemplo de la plantilla con los índices del mes anterior (CFF 17-A) y redondeo",
-      "criterio": "Mes anterior (CFF 17-A, primer párrafo)",
+      "nombre": "Ejemplo de la plantilla con el factor redondeado al diezmilésimo",
       "redondeo": "Redondear al diezmilésimo",
       "usar_ejemplo": true
     },
@@ -31,6 +30,16 @@
         {"desc": "Servidores de enero", "tipo": "Equipo de cómputo (computadoras, servidores, impresoras y similares)", "adq": "2026-01-01", "moi": 155555.55},
         {"desc": "Paneles solares", "tipo": "Maquinaria para energía renovable o cogeneración eficiente", "adq": "2026-05-20", "moi": 480000}
       ]
+    },
+    {
+      "nombre": "Revisión de la 1.2.1: automóviles enajenados. El de monto original igual o menor al máximo es totalmente deducible y deduce la parte aún no deducida (LISR 31, sexto párrafo); el que excede el máximo es parcialmente deducible (LISR 36, fr. II) y sólo deduce los meses de uso",
+      "ejercicio": 2026,
+      "activos": [
+        {"desc": "Auto de $150,000 vendido (caso del revisor)", "tipo": "Automóviles (monto máximo de $175,000)", "adq": "2024-02-01", "moi": 150000, "baja": "2026-08-14", "motivo": "Enajenación"},
+        {"desc": "Híbrido de $250,000 (igual al máximo) vendido", "tipo": "Automóviles eléctricos o híbridos (monto máximo de $250,000)", "adq": "2025-03-10", "moi": 250000, "baja": "2026-05-20", "motivo": "Enajenación"},
+        {"desc": "Auto de $300,000 (mayor que el máximo) vendido", "tipo": "Automóviles (monto máximo de $175,000)", "adq": "2023-06-01", "moi": 300000, "baja": "2026-10-05", "motivo": "Enajenación"}
+      ],
+      "deduccion_esperada": {"1": 78125.00}
     }
   ],
   "ajuste": [
@@ -68,9 +77,8 @@
       "cuca_mov": []
     },
     {
-      "nombre": "Con utilidad y pérdidas por amortizar (una vencida, una con remanente actualizado, la última sólo en parte), índices del mes anterior y redondeo; CUFIN y CUCA con movimientos",
+      "nombre": "Con utilidad y pérdidas por amortizar (una vencida, una con remanente actualizado, la última sólo en parte), factor redondeado; CUFIN y CUCA con movimientos",
       "ejercicio": 2026,
-      "criterio": "Mes anterior (CFF 17-A, primer párrafo)",
       "redondeo": "Redondear al diezmilésimo",
       "inpc_extra": [[2016, 6, 86.9], [2016, 11, 88.1], [2026, 11, 147.8], [2026, 12, 148.3]],
       "captura": {"IngVentas": 9800000, "IngIntereses": 15000, "IngAjuste": 22500, "DedCosto": 6100000, "DedGastos": 2300000,
@@ -112,13 +120,20 @@
       "alumnos": []
     },
     {
-      "nombre": "Topes: 15 % contra cinco UMA, funerales y retiro con salario mínimo de la frontera, donativos al 4 y 7 %, colegiaturas con límite, cuentas especiales, actividad con pérdida, rentas con deducciones reales y pérdida por intereses",
+      "nombre": "Topes: 15 % contra cinco UMA, funerales y retiro en UMA anuales, donativos al 4 y 7 %, colegiaturas con límite, cuentas especiales, actividad con pérdida, rentas con deducciones reales y pérdida por intereses",
       "captura": {"SueGravados": 900000, "SueExentos": 40000, "SueRetenido": 190000, "EmpIngresos": 300000, "EmpDeducciones": 380000,
                   "EmpPagos": 0, "ArrIngresos": 240000, "ArrOpcion": "No", "ArrPredial": 5000, "ArrReales": 60000, "ArrPagos": 21000,
                   "IntPerdida": 12000, "DivPercibidos": 20000, "DivAcredita": "No", "IngAnterior": 1000000,
-                  "Zona": "Zona Libre de la Frontera Norte", "DpMedicos": 150000, "DpFunerales": 200000, "DpDonativos": 50000,
+                  "DpMedicos": 150000, "DpFunerales": 200000, "DpDonativos": 50000,
                   "DpDonGob": 30000, "DpHipotecarios": 40000, "DpGMM": 25000, "DpRetiro": 200000, "DpIncapacidad": 15000, "Dp185": 200000},
       "alumnos": [["Bachillerato o su equivalente", 60000], ["Preescolar", 10000]]
+    },
+    {
+      "nombre": "Revisión de la 1.2.1: funerales hasta una UMA anual y aportaciones de retiro hasta cinco UMA anuales (LISR 151, fr. II y V, con el tercero transitorio de la desindexación), no en salarios mínimos",
+      "captura": {"SueGravados": 3000000, "SueRetenido": 900000, "IngAnterior": 2800000,
+                  "DpFunerales": 114989.60, "DpRetiro": 574948},
+      "alumnos": [],
+      "esperado": {"funerales": 42794.64, "retiro": 213973.20}
     }
   ],
   "resico": [

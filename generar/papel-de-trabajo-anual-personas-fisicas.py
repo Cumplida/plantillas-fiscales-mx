@@ -22,7 +22,6 @@ TITULO = "Papel de trabajo de la anual de personas físicas"
 EJERCICIO = 2026
 FECHA_LEY = "2026-12-31"
 SI_NO = ["Sí", "No"]
-ZONAS = ["Zona del Salario Mínimo General", "Zona Libre de la Frontera Norte"]
 # Decreto que compila diversos beneficios fiscales (DOF del 26 de diciembre de 2013), artículo 1.10, leído en la biblioteca.
 COLEGIATURAS = [("Preescolar", 14200), ("Primaria", 12900), ("Secundaria", 19900), ("Profesional técnico", 17100),
                 ("Bachillerato o su equivalente", 24500)]
@@ -37,7 +36,7 @@ def ley(ref):
     return f"https://cumplida.com/biblioteca/ley/{ley_.lower()}/{art}?fecha={FECHA_LEY}"
 
 
-# (nombre, etiqueta, fundamento, ejemplo, tipo) — tipo: pesos, sino, zona, texto. Secciones con nombre None.
+# (nombre, etiqueta, fundamento, ejemplo, tipo) — tipo: pesos, sino, texto. Secciones con nombre None.
 CAPTURA = [
     (None, "A. Sueldos y salarios (Capítulo I)", None, None, None),
     ("SueGravados", "Ingresos gravados del ejercicio (de las constancias de sueldos)", "LISR 94 y 152", 480000, "pesos"),
@@ -67,7 +66,6 @@ CAPTURA = [
     (None, "F. Para los topes", None, None, None),
     ("OtrosExentos", "Otros ingresos por los que no se paga el impuesto, que usted cuente en el 15 %", "LISR 151, último párr.", None, "pesos"),
     ("IngAnterior", "Ingresos acumulables del ejercicio anterior, antes de deducciones personales", "LISR 151, fr. III", 1150000, "pesos"),
-    ("Zona", "Área geográfica de su casa habitación al 31 de diciembre", "LISR 151, penúltimo párr.", ZONAS[0], "zona"),
     (None, "G. Deducciones personales (LISR 151), pagadas en el ejercicio", None, None, None),
     ("DpMedicos", "Honorarios médicos, dentales, de psicología y nutrición, y gastos hospitalarios", "LISR 151, fr. I", 38000, "pesos"),
     ("DpIncapacidad", "Gastos por incapacidad o discapacidad con certificado (sin tope global)", "LISR 151, fr. I, 2o. párr.", None, "pesos"),
@@ -89,7 +87,6 @@ def construir():
     tarifas = cargar_json("tarifas-isr.json")
     anual = [t for t in tarifas["registros"] if t["tarifa"] == "anual" and t["ejercicio"] == EJERCICIO]
     uma = next(u for u in cargar_json("uma.json")["registros"] if u["anio"] == EJERCICIO)
-    sm = [s for s in cargar_json("salarios-minimos.json")["registros"] if s["anio"] == EJERCICIO]
     resico = [t for t in cargar_json("tarifa-resico-personas-fisicas-anual.json")["registros"] if t["ejercicio"] == EJERCICIO]
     wb = libro()
     hoja_leame(
@@ -121,6 +118,11 @@ def construir():
              "116 (deducciones del arrendamiento, opción del 35 % y retención del 10 %).", ley("LISR 109")),
             ("LISR 134 y 135 (intereses reales, pérdida y retención) y 140 (dividendos: acumulación, factor de 1.4286 y "
              "acreditamiento).", ley("LISR 140")),
+            ("Decreto de desindexación del salario mínimo (DOF del 27 de enero de 2016), artículo tercero transitorio: "
+             "las menciones al salario mínimo como unidad de cuenta, base o medida para determinar la cuantía de las "
+             "obligaciones y supuestos de las leyes se entienden referidas a la UMA. Por eso los topes de funerales "
+             "(LISR 151, fr. II) y de aportaciones de retiro (fr. V), escritos en salarios mínimos elevados al año, se "
+             "calculan con la UMA anual.", "https://dof.gob.mx/nota_to_doc.php?codnota=5423663"),
             ("LISR 185: cuentas especiales para el ahorro, hasta $152,000 en el año.", ley("LISR 185")),
             ("Decreto que compila diversos beneficios fiscales (DOF del 26 de diciembre de 2013), artículos 1.8 y 1.10: "
              "colegiaturas con su límite anual por nivel, fuera del tope del artículo 151.",
@@ -129,13 +131,22 @@ def construir():
              "tabla anual sobre los ingresos cobrados sin deducción alguna.", ley("LISR 113-F")),
         ],
         [
-            "El tope global usa la UMA anual vigente al 31 de diciembre del ejercicio (la ley no dice cuál: es el criterio "
-            "de la plantilla) y el salario mínimo del área geográfica de la casa habitación al 31 de diciembre (LISR 151, "
-            "penúltimo párrafo). El tope de funerales y el de aportaciones de retiro se aplican al total capturado.",
-            "El total de ingresos del 15 % suma los ingresos de cada capítulo antes de deducciones (sueldos gravados y "
-            "exentos, ingresos de la actividad, rentas, intereses reales y dividendos acumulables) y los demás que usted "
-            "cuente en «Otros ingresos». El límite de los donativos se calcula con los ingresos del ejercicio anterior que "
-            "usted escriba.",
+            "Los topes usan la UMA anual vigente al 31 de diciembre del ejercicio (la ley no dice cuál: es el criterio de "
+            "la plantilla). Funerales: hasta una UMA anual (LISR 151, fr. II). Aportaciones de retiro: hasta el 10 % de "
+            "los ingresos acumulables sin exceder de cinco UMA anuales (fr. V). La ley los escribe en salarios mínimos "
+            "generales del área geográfica elevados al año, pero el tercero transitorio del decreto de desindexación (DOF "
+            "del 27 de enero de 2016) manda leer ese salario mínimo, usado como medida, como UMA; lo mismo vale para el "
+            "límite de ingresos del dependiente de la fracción I, que usted revisa. Ambos topes se aplican al total "
+            "capturado.",
+            "Base del 15 % (LISR 151, último párrafo: «el total de los ingresos del contribuyente, incluyendo aquéllos por "
+            "los que no se pague el impuesto»). La plantilla suma: sueldos gravados y exentos; los ingresos de la actividad "
+            "empresarial y profesional antes de deducciones; las rentas cobradas antes de deducciones; los intereses "
+            "reales (no los nominales); los dividendos percibidos y, si se acumula, el ISR que pagó la sociedad; y lo que "
+            "usted escriba en «Otros ingresos» (por ejemplo, otros exentos o ingresos de capítulos que la plantilla no "
+            "calcula, como enajenación de bienes, premios o ingresos del extranjero). Tomar los intereses reales y sumar el "
+            "ISR de los dividendos es criterio de la plantilla, no texto de la ley: si usted sostiene otra base, ajústela "
+            "con «Otros ingresos». El límite de los donativos se calcula con los ingresos del ejercicio anterior que usted "
+            "escriba.",
             "Un resultado negativo del arrendamiento no se resta de otros capítulos. La pérdida por intereses se resta del "
             "arrendamiento y de los dividendos (no de sueldos ni de la actividad empresarial, LISR 134); lo que sobre queda "
             "para los cinco ejercicios siguientes y la plantilla no lo arrastra. Las pérdidas de la actividad empresarial "
@@ -151,11 +162,11 @@ def construir():
             ("Captura", "Ingresos, deducciones, pagos y retenciones por capítulo; deducciones personales y colegiaturas."),
             ("Resultado", "Base gravable, ISR con la tarifa anual, acreditamientos y saldo, con firmas."),
             ("RESICO", "Anual del artículo 113-F para quien tributa en el RESICO de personas físicas."),
-            ("Datos", "Tarifa anual de 2026, UMA, salario mínimo, tabla del RESICO y límites de colegiaturas, con su fuente."),
+            ("Datos", "Tarifa anual de 2026, UMA, tabla del RESICO y límites de colegiaturas, con su fuente."),
         ],
         "Cumplida prepara la anual de cada cliente con sus constancias, CFDI y pagos descargados del SAT y le dice qué "
         "deducción personal no tiene comprobante o medio de pago válido. Conózcala en cumplida.com/herramientas.",
-        datos_fuente=f"La tarifa anual, la UMA, el salario mínimo y la tabla del RESICO vienen de la biblioteca abierta "
+        datos_fuente=f"La tarifa anual, la UMA y la tabla del RESICO vienen de la biblioteca abierta "
                      f"datos-fiscales-mx de Cumplida, cotejados contra su publicación en el DOF. Los artículos se leyeron el "
                      f"{FECHA_LECTURA} en la Biblioteca fiscal de Cumplida, en su texto vigente al 31 de diciembre de 2026.",
     )
@@ -189,10 +200,6 @@ def construir():
     r += 1
     vals = [("UMA anual vigente al 31 de diciembre de 2026", float(uma["anual_mxn"]), "UMAAnual", uma["url"],
              f"INEGI, DOF del {uma['fecha_de_publicacion']}"),
-            ("Salario mínimo general diario 2026: " + ZONAS[0], float(next(s for s in sm if "ZSMG" in s["zona"])["diario_mxn"]),
-             "SMGeneral", sm[0]["url"], "CONASAMI, DOF del 9 de diciembre de 2025"),
-            ("Salario mínimo general diario 2026: " + ZONAS[1], float(next(s for s in sm if "ZLFN" in s["zona"])["diario_mxn"]),
-             "SMFrontera", sm[0]["url"], "CONASAMI, DOF del 9 de diciembre de 2025"),
             ("Factor para el ISR de los dividendos", FACTOR_DIV, "FactorDiv", ley("LISR 140"), "LISR 140, 1er. párr."),
             ("Tasa del artículo 9 para el ISR de los dividendos", 0.30, "TasaPM", ley("LISR 9"), "LISR 9 y 140"),
             ("Tope de las cuentas especiales para el ahorro", TOPE_185, "Tope185", ley("LISR 185"), "LISR 185, fr. I")]
@@ -250,7 +257,7 @@ def construir():
         pon(cap, f"B{r}", et, "etiqueta")
         unir(cap, f"C{r}:D{r}", v, "entrada", fmt)
     validar_numero(cap, "C7", 2026, 2026, entero=True, titulo="Ejercicio",
-                   mensaje="Esta plantilla es del ejercicio 2026: su tarifa, UMA y salario mínimo son los de 2026.")
+                   mensaje="Esta plantilla es del ejercicio 2026: su tarifa y su UMA son las de 2026.")
     nombre(wb, "Contribuyente", "Captura!$C$5")
     nombre(wb, "RFCContribuyente", "Captura!$C$6")
     nombre(wb, "Ejercicio", "Captura!$C$7")
@@ -270,14 +277,11 @@ def construir():
         if tipo == "sino":
             pon(cap, f"D{r}", v, "entrada")
             validar_lista(cap, f"D{r}", SI_NO, titulo="Sí o no", mensaje="Elija Sí o No.")
-        elif tipo == "zona":
-            pon(cap, f"D{r}", v, "entrada_texto")
-            validar_lista(cap, f"D{r}", ZONAS, titulo="Área geográfica", mensaje="La de su casa habitación al 31 de diciembre.")
         else:
             pon(cap, f"D{r}", v, "entrada", FMT_PESOS)
             validar_numero(cap, f"D{r}", 0, None, titulo="Importe", mensaje="Un importe en pesos, de 0 en adelante.")
         nombre(wb, nom, f"Captura!$D${r}")
-        alto(cap, r, 30 if tipo == "zona" else 24)
+        alto(cap, r, 24)
         r += 1
     r += 1
     unir(cap, f"B{r}:D{r}", "H. Colegiaturas (Decreto que compila diversos beneficios fiscales, artículos 1.8 y 1.10)", "subencabezado")
@@ -310,7 +314,6 @@ def construir():
     alto(res, 3, 20)
     for col, t in zip("BCD", ["Concepto", "Fundamento", "Importe"]):
         pon(res, f"{col}5", t, "encabezado" if col != "B" else "encabezado_izq")
-    sm_zona = f'IF(Zona="{ZONAS[1]}",SMFrontera,SMGeneral)'
     filas = [
         ("1. Ingresos por capítulo, después de sus deducciones", None, None, None),
         ("Sueldos y salarios: ingresos gravados", "=N(SueGravados)", "LISR 94 y 152", "formula"),                         # 7
@@ -331,7 +334,7 @@ def construir():
         ("Suma de ingresos acumulables", "=D7+D10+D13+D14+D15+D16-D17", "LISR 152, 1er. párr.", "total"),                   # 18
         ("2. Deducciones personales", None, None, None),
         ("Honorarios médicos, dentales, psicología, nutrición y hospitalarios", "=N(DpMedicos)", "LISR 151, fr. I", "formula"),  # 20
-        ("Funerales (hasta un salario mínimo anual)", f"=MIN(N(DpFunerales),ROUND({sm_zona}*365,2))", "LISR 151, fr. II", "formula"),  # 21
+        ("Funerales (hasta una UMA anual: transitorio 3o. de la desindexación, DOF 27-01-2016)", "=MIN(N(DpFunerales),ROUND(UMAAnual,2))", "LISR 151, fr. II", "formula"),  # 21
         ("Donativos (hasta el 7 % de los ingresos del ejercicio anterior; a gobiernos, hasta el 4 %)",
          "=MIN(MIN(N(DpDonGob),ROUND(N(IngAnterior)*0.04,2))+N(DpDonativos),ROUND(N(IngAnterior)*0.07,2))", "LISR 151, fr. III", "formula"),  # 22
         ("Intereses reales hipotecarios", "=N(DpHipotecarios)", "LISR 151, fr. IV", "formula"),                         # 23
@@ -345,8 +348,8 @@ def construir():
          "=MIN(ROUND(5*UMAAnual,2),ROUND(D28*0.15,2))", "LISR 151, último párr.", "formula"),                               # 29
         ("Deducciones personales sujetas al tope que se aplican", "=MIN(D27,D29)", "LISR 151, último párr.", "formula_b"),  # 30
         ("Gastos por incapacidad o discapacidad (sin tope global)", "=N(DpIncapacidad)", "LISR 151, fr. I, 2o. párr.", "formula"),  # 31
-        ("Aportaciones de retiro (10 % de los ingresos acumulables, máximo cinco salarios mínimos anuales)",
-         f"=MIN(N(DpRetiro),ROUND(D18*0.1,2),ROUND(5*{sm_zona}*365,2))", "LISR 151, fr. V", "formula"),                     # 32
+        ("Aportaciones de retiro (10 % de los ingresos acumulables, máximo cinco UMA anuales: transitorio 3o. de la desindexación)",
+         "=MIN(N(DpRetiro),ROUND(D18*0.1,2),ROUND(5*UMAAnual,2))", "LISR 151, fr. V", "formula"),                     # 32
         ("Total de deducciones personales", "=D30+D31+D32", "LISR 151 y 152", "total"),                                  # 33
         ("3. Base gravable e impuesto", None, None, None),
         ("Ingresos acumulables menos deducciones personales", "=MAX(0,D18-D33)", "LISR 152, 1er. párr.", "formula"),   # 35

@@ -90,7 +90,9 @@ def construir():
             "Usted decide qué saldos son créditos o deudas conforme a los artículos 45 y 46: la plantilla suma lo que "
             "usted captura. Los créditos y deudas en moneda extranjera se valúan a la paridad del primer día del mes "
             "(LISR 44, último párrafo): capture el saldo ya valuado.",
-            "El factor de ajuste anual se trunca o redondea al diezmilésimo según lo elija (CFF 17-A, último párrafo).",
+            "El factor de ajuste anual es el INPC del último mes del ejercicio entre el del último mes del ejercicio "
+            "anterior, menos la unidad (LISR 44, fr. III); se trunca o redondea al diezmilésimo según lo elija (CFF 17-A, "
+            "último párrafo).",
             "No calcula la cancelación del ajuste por créditos o deudas cancelados (LISR 45 y 46, en los términos del "
             "Reglamento), ni el ajuste de los integrantes del sistema financiero.",
         ],

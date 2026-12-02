@@ -110,9 +110,10 @@ def diezmilesimo(x: Decimal, redondear=False) -> Decimal:
     return x.quantize(Decimal("0.0001"), ROUND_HALF_UP if redondear else ROUND_DOWN)
 
 
-def factor(inpc, reciente, antiguo, desfase=0, redondear=False):
-    """Factor de actualización de un periodo (CFF 17-A): None si falta un INPC; 1 si resulta menor."""
-    a, b = inpc.get(reciente - desfase), inpc.get(antiguo - desfase)
+def factor(inpc, reciente, antiguo, redondear=False):
+    """Factor de actualización de un periodo (LISR 6, fr. II: INPC del mes más reciente del periodo entre el del mes más
+    antiguo; 2a./J. 29/2000 y 2a./J. 30/2000): None si falta un INPC; 1 si resulta menor."""
+    a, b = inpc.get(reciente), inpc.get(antiguo)
     if a is None or b is None:
         return None
     return max(Decimal(1), diezmilesimo(a / b, redondear))
@@ -128,11 +129,12 @@ def a_pesos_d(x: Decimal) -> int:
 
 # ------------------------------------------------------------------------------------------------------ depreciación
 
-def depreciacion(activos, ejercicio, inpc, desfase=0, redondear=False):
+def depreciacion(activos, ejercicio, inpc, redondear=False):
     """activos: dict con pct_max, pct (o None), tope (0 = sin tope), auto, adq, uso, moi, acumulada, baja, motivo.
 
     LISR 31: por ciento sobre el monto original (con tope del 36), meses completos de uso en el primer ejercicio y en el
-    que termina; parte no deducida al enajenar o dejar de ser útil (salvo automóviles con tope); actualización desde el
+    que termina; parte no deducida al enajenar o dejar de ser útil (salvo bienes parcialmente deducibles: automóviles
+    cuyo monto original excede el máximo del 36, fr. II); actualización desde el
     mes de adquisición hasta el último mes de la primera mitad del periodo de uso en el ejercicio."""
     ei, ef = ejercicio * 12, ejercicio * 12 + 11
     salida = []
@@ -155,11 +157,11 @@ def depreciacion(activos, ejercicio, inpc, desfase=0, redondear=False):
             ded = Decimal(0)
         elif baja_en and a.get("motivo") == "Dejó de ser útil":
             ded = max(Decimal(0), pend - 1)
-        elif baja_en and a.get("motivo") == "Enajenación" and not a.get("auto"):
+        elif baja_en and a.get("motivo") == "Enajenación" and not (a.get("auto") and tope > 0 and moi > tope):
             ded = pend
         else:
             ded = por_meses
-        f = factor(inpc, inicio + n // 2 - 1, mes(a["adq"]), desfase, redondear) if ded > 0 else None
+        f = factor(inpc, inicio + n // 2 - 1, mes(a["adq"]), redondear) if ded > 0 else None
         salida.append({"moi_deducible": moid, "acumulada": acum, "pendiente_inicio": pend, "meses": n if kb >= ei else 0,
                        "deduccion": ded, "factor": f, "actualizada": r2(ded * f) if f is not None else Decimal(0)})
     return salida
@@ -182,25 +184,25 @@ def ajuste_anual(creditos, deudas, ejercicio, primer_mes, inpc, redondear=False)
 
 # ------------------------------------------------------------------------------------------------------ anual de personas morales
 
-def _cadena(saldo, fecha_ult, movimientos, negativos, ejercicio, inpc, desfase, redondear):
+def _cadena(saldo, fecha_ult, movimientos, negativos, ejercicio, inpc, redondear):
     """Actualiza un saldo por cada movimiento y al cierre (LISR 77, segundo párrafo, y 78). None si falta un INPC."""
     ult = mes(fecha_ult) if fecha_ult else ejercicio * 12 - 1
     s = Decimal(str(saldo))
     for tipo, m, monto in movimientos:
         mm = ejercicio * 12 + m - 1
-        f = factor(inpc, mm, ult, desfase, redondear)
+        f = factor(inpc, mm, ult, redondear)
         if f is None:
             return None
         s = r2(s * f) + (-1 if tipo in negativos else 1) * Decimal(str(monto))
         ult = mm
-    f = factor(inpc, ejercicio * 12 + 11, ult, desfase, redondear)
+    f = factor(inpc, ejercicio * 12 + 11, ult, redondear)
     return None if f is None else r2(s * f)
 
 
 def anual_pm(c, inpc):
     """Anual de persona moral del régimen general (LISR 9, 14, 57, 77, 78; LFT 120). c: dict de la captura."""
     d = lambda k: Decimal(str(c.get(k) or 0))  # noqa: E731
-    ej, des, red = c["ejercicio"], c.get("desfase", 0), c.get("redondear", False)
+    ej, red = c["ejercicio"], c.get("redondear", False)
     ing = d("IngVentas") + d("IngIntereses") + d("IngGanancia") + d("IngOtros") + d("IngAjuste")
     ded = sum(d(k) for k in ("DedCosto", "DedGastos", "DedInversiones", "DedIncobrables", "DedIMSS", "DedIntereses",
                              "DedAjuste", "DedOtras"))
@@ -218,9 +220,9 @@ def anual_pm(c, inpc):
         if p.get("remanente") is not None:
             base, ult = Decimal(str(p["remanente"])), mes(p["fecha"])
         else:
-            f1 = factor(inpc, origen * 12 + 11, origen * 12 + 6, des, red)
+            f1 = factor(inpc, origen * 12 + 11, origen * 12 + 6, red)
             base, ult = (r2(Decimal(str(p["historica"])) * f1) if f1 else None), origen * 12 + 11
-        f2 = factor(inpc, ej * 12 + 5, ult, des, red) if base is not None else None
+        f2 = factor(inpc, ej * 12 + 5, ult, red) if base is not None else None
         act = r2(base * f2) if f2 is not None else Decimal(0)
         ap = min(act, max(Decimal(0), restante))
         restante -= ap
@@ -237,9 +239,9 @@ def anual_pm(c, inpc):
     ptu_rep = r2(base_ptu * Decimal(str(c["PctPTU"]))) if c.get("PctPTU") is not None else None
     ufin = resultado - isr - noded_xxx - d("NoDeducibles") - d("Cufin10")
     neg_cufin = ("Dividendo pagado de la CUFIN", "Utilidad distribuida por reducción de capital, de la CUFIN")
-    cufin_act = _cadena(c.get("CufinSaldo", 0), c.get("CufinFecha"), c.get("cufin_mov", []), neg_cufin, ej, inpc, des, red)
+    cufin_act = _cadena(c.get("CufinSaldo", 0), c.get("CufinFecha"), c.get("cufin_mov", []), neg_cufin, ej, inpc, red)
     cuca = _cadena(c.get("CucaSaldo", 0), c.get("CucaFecha"), c.get("cuca_mov", []), ("Reducción de capital reembolsada",),
-                   ej, inpc, des, red)
+                   ej, inpc, red)
     return {"ingresos": ing, "deducciones": ded, "diferencia": dif, "utilidad": utilidad, "perdida": perdida,
             "aplicadas": aplicadas, "detalle_perdidas": detalle, "resultado": resultado, "isr": isr, "saldo": saldo,
             "a_pesos": a_pesos_d(saldo), "favor": -saldo if saldo < 0 else Decimal(0), "coeficiente": coef,
@@ -257,8 +259,12 @@ def tarifa(base: Decimal, renglones):
     return r2((base - li) * pct) + cuota
 
 
-def anual_pf(c, renglones, uma_anual, sm_general, sm_frontera, topes_colegiatura):
-    """Anual de persona física (LISR 152, 151, 109, 115, 134, 140, 185; Decreto, arts. 1.8 y 1.10)."""
+def anual_pf(c, renglones, uma_anual, topes_colegiatura):
+    """Anual de persona física (LISR 152, 151, 109, 115, 134, 140, 185; Decreto, arts. 1.8 y 1.10).
+
+    Los topes de funerales y de aportaciones de retiro (LISR 151, fr. II y V) van en UMA anuales: el tercero
+    transitorio del decreto de desindexación del salario mínimo (DOF 27-01-2016) manda leer así el salario mínimo
+    usado como medida."""
     d = lambda k: Decimal(str(c.get(k) or 0))  # noqa: E731
     emp = d("EmpIngresos") - d("EmpDeducciones")
     emp_menos = min(emp, d("EmpPTU") + d("EmpPerdidas")) if emp > 0 else Decimal(0)
@@ -268,14 +274,13 @@ def anual_pf(c, renglones, uma_anual, sm_general, sm_frontera, topes_colegiatura
     div_isr = r2(d("DivPercibidos") * Decimal("1.4286") * Decimal("0.30")) if c.get("DivAcredita", "Sí") == "Sí" else Decimal(0)
     perd_int = min(d("IntPerdida"), arr + d("IntReales") + d("DivPercibidos") + div_isr)
     suma = d("SueGravados") + emp_grav + arr + d("IntReales") + d("DivPercibidos") + div_isr - perd_int
-    sm = sm_frontera if c.get("Zona", "").startswith("Zona Libre") else sm_general
-    funerales = min(d("DpFunerales"), r2(sm * 365))
+    funerales = min(d("DpFunerales"), r2(uma_anual))
     donativos = min(min(d("DpDonGob"), r2(d("IngAnterior") * Decimal("0.04"))) + d("DpDonativos"), r2(d("IngAnterior") * Decimal("0.07")))
     sujetas = d("DpMedicos") + funerales + donativos + d("DpHipotecarios") + d("DpGMM") + d("DpTransporte") + d("DpImpLocal")
     total_ing = (d("SueGravados") + d("SueExentos") + d("EmpIngresos") + d("ArrIngresos") + d("IntReales") + d("DivPercibidos")
                  + div_isr + d("OtrosExentos"))
     tope = min(r2(5 * uma_anual), r2(total_ing * Decimal("0.15")))
-    retiro = min(d("DpRetiro"), r2(suma * Decimal("0.1")), r2(5 * sm * 365))
+    retiro = min(d("DpRetiro"), r2(suma * Decimal("0.1")), r2(5 * uma_anual))
     personales = min(sujetas, tope) + d("DpIncapacidad") + retiro
     base1 = max(Decimal(0), suma - personales)
     col = sum((min(Decimal(str(p)), Decimal(str(topes_colegiatura.get(n, 0)))) for n, p in c.get("alumnos", [])), Decimal(0))
@@ -287,7 +292,7 @@ def anual_pf(c, renglones, uma_anual, sm_general, sm_frontera, topes_colegiatura
     acred = pagado + div_isr
     cargo = max(Decimal(0), isr - acred)
     favor = min(acred - isr, pagado) if isr < acred else Decimal(0)
-    return {"suma": suma, "tope": tope, "personales": personales, "colegiaturas": col, "base": base, "isr": isr,
+    return {"suma": suma, "funerales": funerales, "retiro": retiro, "tope": tope, "personales": personales, "colegiaturas": col, "base": base, "isr": isr,
             "acreditable": acred, "cargo": cargo, "a_pesos": a_pesos_d(cargo), "favor": favor}
 
 

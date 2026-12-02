@@ -137,23 +137,31 @@ def construir():
             ("LISR 35: por cientos de la maquinaria y equipo según la actividad en que se usen.", ley(35)),
             ("LISR 36, en su texto vigente hasta el 31 de diciembre de 2026: montos máximos de automóviles ($175,000; "
              "$250,000 si son eléctricos o híbridos) y de aviones ($8,600,000).", ley(36)),
-            ("CFF 17-A: el factor de actualización con el INPC, factor 1 si resulta menor, y factores calculados hasta "
-             "el diezmilésimo.", f"https://cumplida.com/biblioteca/ley/cff/17-A?fecha={FECHA_LEY}"),
+            ("LISR 6, fr. II: el factor de actualización se obtiene dividiendo el INPC del mes más reciente del periodo "
+             "entre el del mes más antiguo. Así lo resolvió la Segunda Sala de la SCJN para las actualizaciones de la LISR "
+             "(jurisprudencias 2a./J. 29/2000 y 2a./J. 30/2000, registros 192103 y 192102, sobre los entonces "
+             "artículos 7o., fr. II, y 55).", ley(6)),
+            ("CFF 17-A: factor 1 si resulta menor y factores calculados hasta el diezmilésimo (último párrafo).",
+             f"https://cumplida.com/biblioteca/ley/cff/17-A?fecha={FECHA_LEY}"),
         ],
         [
-            "Los índices del factor: la LISR nombra el periodo (del mes de adquisición al último mes de la primera mitad "
-            "del periodo de uso) y el CFF 17-A, primer párrafo, dice que el factor de un periodo se obtiene con el INPC "
-            "del mes anterior al más reciente entre el del mes anterior al más antiguo. La plantilla toma por omisión los "
-            "índices de los meses que nombra la LISR; si su criterio es el del 17-A, elíjalo en «Captura». No es una "
-            "opción de la ley: decida usted cuál sostiene.",
+            "Los índices del factor: el artículo 31 nombra el periodo (del mes de adquisición al último mes de la primera "
+            "mitad del periodo de uso) y el artículo 6, fracción II, de la LISR dice cómo se obtiene el factor: el INPC "
+            "del mes más reciente del periodo entre el del mes más antiguo. El primer párrafo del CFF 17-A (INPC del mes "
+            "anterior) es para actualizar contribuciones, aprovechamientos y devoluciones, no estos valores (2a./J. "
+            "29/2000 y 2a./J. 30/2000). Hasta la versión 1.2.0 la plantilla ofrecía ese otro criterio; ya no.",
             "Meses completos de uso: si el bien empezó a usarse el día 1, ese mes cuenta; si no, se cuenta desde el mes "
             "siguiente. En el mes de la baja el bien ya no cuenta como mes completo.",
             "La deducción acumulada al inicio se calcula con el por ciento aplicado desde el primer mes completo de uso. "
             "Si usted empezó a deducir después (LISR 31, quinto párrafo) o cambió el por ciento, escriba la deducción "
             "acumulada real en «Captura».",
             "Al enajenar un activo, la plantilla deduce la parte aún no deducida (LISR 31, sexto párrafo) y no calcula la "
-            "ganancia o pérdida por la enajenación; en los automóviles con monto máximo, que el sexto párrafo excluye, "
-            "deduce sólo los meses completos de uso del ejercicio. Si el bien dejó de ser útil, deja un peso sin deducir.",
+            "ganancia o pérdida por la enajenación. La excepción son los bienes parcialmente deducibles (penúltimo párrafo "
+            "del 31 y LISR 36, fr. II): un automóvil cuyo monto original excede el máximo ($175,000, o $250,000 si es "
+            "eléctrico o híbrido) deduce sólo los meses completos de uso del ejercicio. Un automóvil de monto original "
+            "igual o menor que el máximo es totalmente deducible y deduce la parte aún no deducida (hasta la versión "
+            "1.2.0 la plantilla lo trataba como parcialmente deducible). Si el bien dejó de ser útil, deja un peso sin "
+            "deducir.",
             "No revisa si el bien es deducible (LISR 27 y 28), las reglas de casas habitación, comedores y aviones del "
             "Reglamento, la deducción inmediata ni los estímulos. Desde el 1 de enero de 2027 cambian los montos del "
             "artículo 36 (cumplida.com/reforma-fiscal-2027): esta plantilla es para el ejercicio 2026.",
@@ -308,15 +316,19 @@ def construir():
         pon(cal, f"I{r}", f(f"MAX(0,F{r}-H{r})"), "formula", FMT_PESOS)
         pon(cal, f"J{r}", f(f"IF(W{r}<{EI},0,Z{r})"), "formula", "0")
         auto = f"IFERROR(INDEX(TipoAuto,MATCH({tipo},TipoNombre,0)),0)"
+        # Parcialmente deducible (LISR 36, fr. II): automóvil cuyo monto original excede el máximo. Sólo a éste el
+        # penúltimo párrafo del 31 le quita la parte aún no deducida al enajenarlo; hasta la 1.2.0 se aplicaba a todo
+        # automóvil, aunque su monto original fuera igual o menor que el máximo.
+        parcial = f'AND({auto}=1,N({tope})>0,{c("H")}>N({tope}))'
         meses = f"MIN(I{r},ROUND(F{r}*N(E{r})*J{r}/12,2))"
         pon(cal, f"K{r}", f(f'IF(OR(W{r}<{EI},E{r}=""),0,IF(X{r}=1,IF({c("K")}="{MOTIVOS[1]}",MAX(0,I{r}-1),'
-                            f'IF(AND({c("K")}="{MOTIVOS[0]}",{auto}<>1),I{r},{meses})),{meses}))'), "formula", FMT_PESOS)
+                            f'IF(AND({c("K")}="{MOTIVOS[0]}",NOT({parcial})),I{r},{meses})),{meses}))'), "formula", FMT_PESOS)
         pon(cal, f"L{r}", f(f'IF(U{r}="","",{I.mes_texto(f"U{r}")})'), "formula_texto")
         pon(cal, f"M{r}", f(f'IF(K{r}=0,"",{I.mes_texto(f"AA{r}")})'), "formula_texto")
         for col in "LM":
             cal[f"{col}{r}"].font = fuente(size=8)
-        pon(cal, f"N{r}", f(f'IF(K{r}=0,"",{I.valor(f"U{r}-DesfaseINPC")})'), "formula", "0.000;-0.000;\"falta\"")
-        pon(cal, f"O{r}", f(f'IF(K{r}=0,"",{I.valor(f"AA{r}-DesfaseINPC")})'), "formula", "0.000;-0.000;\"falta\"")
+        pon(cal, f"N{r}", f(f'IF(K{r}=0,"",{I.valor(f"U{r}")})'), "formula", "0.000;-0.000;\"falta\"")
+        pon(cal, f"O{r}", f(f'IF(K{r}=0,"",{I.valor(f"AA{r}")})'), "formula", "0.000;-0.000;\"falta\"")
         pon(cal, f"P{r}", f(f'IF(K{r}=0,"",IF(OR(N{r}=0,O{r}=0),"",MAX(1,{I.ajustar(f"O{r}/N{r}")})))'), "formula", "0.0000")
         pon(cal, f"Q{r}", f(f"IF(ISNUMBER(P{r}),ROUND(K{r}*P{r},2),0)"), "formula_b", FMT_PESOS)
         pon(cal, f"R{r}", f(f"I{r}-K{r}"), "formula", FMT_PESOS)
@@ -325,11 +337,11 @@ def construir():
                f'&IF(AND(ISNUMBER({c("E")}),D{r}<>""),IF({c("E")}>D{r},"El % elegido excede el máximo: se usa el máximo. ",""),"")'
                f'&IF(W{r}<{EI},"Dado de baja antes del ejercicio. ","")'
                f'&IF(AND(X{r}=1,{c("K")}=""),"Escriba el motivo de la baja. ","")'
-               f'&IF(AND(X{r}=1,{c("K")}="{MOTIVOS[0]}",{auto}<>1),"Enajenado: se deduce lo no deducido; la ganancia no se calcula. ","")'
-               f'&IF(AND(X{r}=1,{c("K")}="{MOTIVOS[0]}",{auto}=1),"Automóvil enajenado: sólo los meses de uso. ","")'
+               f'&IF(AND(X{r}=1,{c("K")}="{MOTIVOS[0]}",NOT({parcial})),"Enajenado: se deduce lo no deducido; la ganancia no se calcula. ","")'
+               f'&IF(AND(X{r}=1,{c("K")}="{MOTIVOS[0]}",{parcial}),"Automóvil parcialmente deducible enajenado: sólo los meses de uso. ","")'
                f'&IF(AND(X{r}=1,{c("K")}="{MOTIVOS[1]}"),"Dejó de ser útil: queda un peso sin deducir. ","")'
-               f'&IF(AND(K{r}>0,N{r}=0),"Falta el INPC de "&{I.mes_texto(f"U{r}-DesfaseINPC")}&". ","")'
-               f'&IF(AND(K{r}>0,O{r}=0),"Falta el INPC de "&{I.mes_texto(f"AA{r}-DesfaseINPC")}&". ","")'
+               f'&IF(AND(K{r}>0,N{r}=0),"Falta el INPC de "&{I.mes_texto(f"U{r}")}&". ","")'
+               f'&IF(AND(K{r}>0,O{r}=0),"Falta el INPC de "&{I.mes_texto(f"AA{r}")}&". ","")'
                f'&IF(AND(I{r}=0,W{r}>={EI},D{r}<>""),"Totalmente deducido. ","")'
                f'&IF(AND(N({tope})>0,{c("H")}>N({tope})),"Monto original topado (LISR 36). ","")')
         pon(cal, f"S{r}", f(obs), "formula_texto")

@@ -5,6 +5,45 @@ Todas las versiones de las plantillas, de la más reciente a la más antigua. Ca
 
 ## Sin publicar
 
+## 1.2.1 — 2026-12-01
+
+Corrección de tres errores de cálculo que encontró un fiscalista en una revisión independiente de las plantillas contra
+la ley. Los tres estaban desde la versión 1.2.0, la primera que incluyó estas plantillas. Si usó alguna de ellas, rehaga
+el cálculo con esta versión.
+
+- **Anual de personas físicas: los topes de funerales y de aportaciones de retiro se calculaban con el salario mínimo,
+  no con la UMA.** El artículo 151 de la LISR los escribe en «salarios mínimos generales del área geográfica del
+  contribuyente elevados al año» (fracciones II y V), pero el artículo tercero transitorio del decreto de desindexación
+  del salario mínimo (DOF del 27 de enero de 2016) manda entender esas menciones referidas a la UMA. La 1.2.0 usaba el
+  salario mínimo del área geográfica: con el de 2026 de la zona general, un tope de funerales de $114,989.60 y uno de
+  retiro de $574,948.00 (con el de la zona libre de la frontera norte, más altos todavía). Ahora: funerales hasta una
+  UMA anual ($42,794.64 en 2026) y retiro hasta el 10 % de los ingresos acumulables sin exceder de cinco UMA anuales ($213,973.20). Se quitó la
+  captura del área geográfica, que ya no se usa. Afectaba a quien capturó funerales mayores que una UMA anual o
+  aportaciones de retiro mayores que cinco UMA anuales (con ingresos suficientes): la deducción salía mayor y el ISR
+  menor.
+- **Anual de personas morales y depreciación fiscal: la opción «Mes anterior (CFF 17-A)» para los índices del factor
+  de actualización no tiene fundamento y se quitó.** La 1.2.0 afirmaba que el primer párrafo del CFF 17-A dice cómo se
+  obtiene el factor de las pérdidas, la depreciación, la CUFIN y la CUCA. No es así: ese párrafo es para actualizar
+  contribuciones, aprovechamientos y devoluciones; el factor de las actualizaciones de la LISR lo da su artículo 6,
+  fracción II (INPC del mes más reciente del periodo entre el del mes más antiguo), como lo resolvió la Segunda Sala de
+  la SCJN en las jurisprudencias 2a./J. 29/2000 y 2a./J. 30/2000 (registros 192103 y 192102). Cada actualización nombra
+  su periodo: pérdidas, LISR 57; depreciación, LISR 31; CUFIN, LISR 77; CUCA, LISR 78; el ajuste anual por inflación
+  tiene su propio factor en LISR 44, fracción III. Ahora hay un solo criterio, el de la LISR, que ya era el de omisión:
+  sólo cambia el resultado de quien eligió «Mes anterior».
+- **Depreciación fiscal: un automóvil con monto original igual o menor que el máximo, al venderse, no deducía la parte
+  aún no deducida.** El penúltimo párrafo del artículo 31 de la LISR excluye de esa deducción sólo a los bienes
+  parcialmente deducibles (artículo 36, fracción II): el automóvil cuyo monto original excede $175,000 ($250,000 si es
+  eléctrico o híbrido). La 1.2.0 trataba como parcialmente deducible a todo automóvil. Ejemplo del revisor: auto de
+  $150,000 en uso desde febrero de 2024 y vendido en agosto de 2026: debe deducir $78,125 en 2026 (la 1.2.0 deducía
+  $21,875).
+- Avisos de criterio más claros, sin cambiar el cálculo: en la anual de personas morales, que la ganancia por enajenación
+  de activos fijos no debe restar otra vez el saldo pendiente que ya deduce la hoja de depreciación; en la anual de
+  personas físicas, qué ingresos suma la base del 15 % del tope de deducciones personales y cuáles de esas sumas son
+  criterio de la plantilla.
+- Pruebas nuevas con los casos del revisor (`pruebas/casos/anuales.json`), con la cifra esperada escrita en el caso además
+  del cálculo de referencia.
+- La hoja «Léame» de todas las plantillas dice la versión 1.2.1.
+
 ## 1.2.0 — 2026-12-01
 
 Segunda tanda: los papeles de trabajo de la declaración anual del ejercicio 2026 y la calculadora de honorarios.
