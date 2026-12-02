@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Si usa estas plantillas, cítelas como se indica aquí. Autor: Cumplida."
+title: "plantillas-fiscales-mx: plantillas de Excel y formatos de Word para contadores de México"
+abstract: "Papeles de trabajo, calculadoras y controles fiscales en Excel (cartera del despacho, recargos y actualización, plazos en días hábiles, IVA mensual, validación de RFC) y formatos de Word del despacho, con sus fórmulas, su fundamento y pruebas."
+type: dataset
+authors:
+  - name: "Cumplida"
+    website: "https://cumplida.com"
+    email: "hola@cumplida.com"
+    city: "Zapopan"
+    region: "Jalisco"
+    country: "MX"
+version: "1.0.0"
+date-released: "2026-12-01"
+license: CC-BY-4.0
+repository-code: "https://github.com/Cumplida/plantillas-fiscales-mx"
+url: "https://cumplida.github.io/plantillas-fiscales-mx/"
+keywords:
+  - "Excel"
+  - "plantillas"
+  - "papeles de trabajo"
+  - "SAT"
+  - "México"
+  - "IVA"
+  - "recargos"
+  - "contadores"

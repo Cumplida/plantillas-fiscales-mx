@@ -1,0 +1,57 @@
+{
+  "titulo": "Tasa mensual de recargos por prórroga, por ejercicio",
+  "descripcion": "La tasa que fija cada año la Ley de Ingresos de la Federación para los casos de prórroga (fracción I del artículo). La tasa de mora del artículo 21 del CFF resulta de incrementarla en 50 % y redondearla a centésimos; la calcula la biblioteca.",
+  "fundamento": "Código Fiscal de la Federación, artículo 21, primer párrafo; Ley de Ingresos de la Federación de cada ejercicio",
+  "fecha_de_consulta": "2026-12-01",
+  "registros": [
+    {
+      "anio": 2021,
+      "tasa_de_prorroga": "0.98",
+      "disposicion": "Ley de Ingresos de la Federación para el Ejercicio Fiscal de 2021, artículo 8, fracción I",
+      "dof": "2020-11-25",
+      "url": "https://dof.gob.mx/nota_to_doc.php?codnota=5605747"
+    },
+    {
+      "anio": 2022,
+      "tasa_de_prorroga": "0.98",
+      "disposicion": "Ley de Ingresos de la Federación para el Ejercicio Fiscal de 2022, artículo 8, fracción I",
+      "dof": "2021-11-12",
+      "url": "https://dof.gob.mx/nota_to_doc.php?codnota=5635285"
+    },
+    {
+      "anio": 2023,
+      "tasa_de_prorroga": "0.98",
+      "disposicion": "Ley de Ingresos de la Federación para el Ejercicio Fiscal de 2023, artículo 8, fracción I",
+      "dof": "2022-11-14",
+      "url": "https://dof.gob.mx/nota_to_doc.php?codnota=5671325"
+    },
+    {
+      "anio": 2024,
+      "tasa_de_prorroga": "0.98",
+      "disposicion": "Ley de Ingresos de la Federación para el Ejercicio Fiscal de 2024, artículo 8, fracción I",
+      "dof": "2023-11-13",
+      "url": "https://dof.gob.mx/nota_to_doc.php?codnota=5708368"
+    },
+    {
+      "anio": 2025,
+      "tasa_de_prorroga": "0.98",
+      "disposicion": "Ley de Ingresos de la Federación para el Ejercicio Fiscal de 2025, artículo 8, fracción I",
+      "dof": "2024-12-19",
+      "url": "https://dof.gob.mx/nota_to_doc.php?codnota=5745785"
+    },
+    {
+      "anio": 2026,
+      "tasa_de_prorroga": "1.38",
+      "disposicion": "Ley de Ingresos de la Federación para el Ejercicio Fiscal de 2026, artículo 11, fracción I",
+      "dof": "2025-11-07",
+      "url": "https://dof.gob.mx/nota_to_doc.php?codnota=5772357"
+    },
+    {
+      "anio": 2027,
+      "tasa_de_prorroga": "1.38",
+      "disposicion": "Ley de Ingresos de la Federación para el Ejercicio Fiscal de 2027, artículo 11, fracción I",
+      "dof": "2026-11-13",
+      "url": "https://dof.gob.mx/nota_to_doc.php?codnota=5803757"
+    }
+  ]
+}

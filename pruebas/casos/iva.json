@@ -1,0 +1,36 @@
+{
+  "descripcion": "Escenarios inventados para el papel de trabajo del IVA. Los valores esperados los calcula pruebas/referencia.py con aritmética decimal; aquí sólo van las entradas. Meses que faltan: en ceros.",
+  "escenarios": [
+    {
+      "nombre": "Actos exentos todos los meses y saldo a favor inicial que se agota en dos meses",
+      "saldo_inicial": 50000,
+      "meses": {
+        "1": { "g16": 120000, "ex": 80000, "acr_g": 4000, "acr_e": 1500, "acr_i": 9000, "ret_cli": 0 },
+        "2": { "g16": 150000, "g0": 10000, "ex": 40000, "acr_g": 3000, "acr_e": 800, "acr_i": 7777.77 },
+        "3": { "g16": 99999.99, "ex": 33333.33, "acr_g": 1000, "acr_i": 1234.56, "ret_cli": 2500 },
+        "4": { "g16": 0, "g0": 0, "ex": 50000, "acr_e": 900, "acr_i": 4000 },
+        "5": { "g16": 200000, "ex": 1, "acr_g": 12000, "acr_i": 10000 }
+      }
+    },
+    {
+      "nombre": "Saldo a favor en un mes, devolución de todo el saldo en el siguiente y retenciones",
+      "saldo_inicial": 0,
+      "meses": {
+        "1": { "g16": 50000, "acr_g": 20000, "ret_cli": 1000, "ret_ter": 533.33 },
+        "2": { "g16": 60000, "acr_g": 4000, "ret_ent": 533.33, "ret_ter": 533.33, "devol": 7933.33 },
+        "3": { "g16": 10000, "acr_g": 30000, "ret_ent": 533.33, "ret_ter": 0.51 },
+        "4": { "g16": 200000, "iva16": 31999.49, "acr_g": 5000.5 },
+        "12": { "g16": 1000, "acr_g": 100.5, "ret_ter": 1000.5 }
+      }
+    },
+    {
+      "nombre": "Sin actos exentos, sólo tasa 0 %: la proporción es 1 y todo el saldo es a favor",
+      "saldo_inicial": 1250.75,
+      "meses": {
+        "1": { "g0": 300000, "acr_g": 15000, "acr_i": 2500 },
+        "2": { "g0": 250000, "acr_g": 12000, "acr_i": 2400, "devol": 33150.75 },
+        "6": { "g16": 100000, "g0": 100000, "acr_g": 3000, "acr_i": 1000 }
+      }
+    }
+  ]
+}

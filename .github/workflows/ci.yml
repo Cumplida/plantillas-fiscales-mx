@@ -1,0 +1,27 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  formulas:
+    name: Fórmulas con LibreOffice
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: LibreOffice sin interfaz y fuentes
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libreoffice-calc-nogui libreoffice-writer-nogui fonts-liberation
+          soffice --version
+      - name: Dependencias de Python
+        run: pip install -r requirements.txt
+      - name: Fórmulas contra los casos, plantillas al día con sus scripts y formatos de Word
+        run: python pruebas/probar.py
