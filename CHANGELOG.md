@@ -5,6 +5,15 @@ Todas las versiones de las plantillas, de la más reciente a la más antigua. Ca
 
 ## Sin publicar
 
+## 1.1.0 — 2026-12-01
+
+- **ISR de sueldos y salarios** (`isr-sueldos-y-salarios.xlsx`): retención del artículo 96 de la LISR de hasta 40
+  pagos mensuales, quincenales, decenales, semanales o diarios, con las cinco tarifas del Anexo 8 de la RMF para 2026 y
+  el subsidio para el empleo de 2026 (enero con 15.59 % de la UMA 2025); hoja «Paso a paso» con el fundamento de cada
+  paso. Probada contra los casos de calculadoras-de-nomina-mx.
+- Datos nuevos en `datos/`: `tarifas-isr.json` y `subsidio-para-el-empleo.json`, copiados de datos-fiscales-mx.
+- La hoja «Léame» de todas las plantillas dice la versión 1.1.0.
+
 ## 1.0.0 — 2026-12-01
 
 Primera tanda: cinco plantillas de Excel y dos formatos de Word.

@@ -10,7 +10,7 @@ authors:
     city: "Zapopan"
     region: "Jalisco"
     country: "MX"
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-01"
 license: CC-BY-4.0
 repository-code: "https://github.com/Cumplida/plantillas-fiscales-mx"

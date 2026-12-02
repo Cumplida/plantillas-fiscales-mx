@@ -1,0 +1,42 @@
+{
+  "titulo": "Subsidio para el empleo",
+  "descripcion": "Monto mensual del subsidio para el empleo: el valor mensual de la UMA por el porcentaje que fija el decreto, para quien en el mes perciba ingresos que sirvan de base para el ISR de no más de 11,492.66 pesos. En enero de 2026 rige la UMA 2025 (la de 2026 entra el 1 de febrero) y el porcentaje es 15.59 %. El monto mensual y el diario (mensual / 30.4) son cuentas de Cumplida sobre los valores del DOF; el decreto da el método.",
+  "fundamento": "Decreto que otorga el subsidio para el empleo, artículo Segundo y transitorio Segundo, en su texto vigente desde el 1 de enero de 2026 (DOF del 31 de diciembre de 2025)",
+  "fecha_de_consulta": "2026-12-01",
+  "licencia": "CC BY 4.0 — cite «Cumplida, datos-fiscales-mx» y la fuente oficial",
+  "por_publicarse": [
+    {
+      "que": "Subsidio para el empleo de 2027 (porcentaje y tope de ingresos)",
+      "donde": "Diario Oficial de la Federación, decreto del Ejecutivo Federal",
+      "cuando": "Al 1 de diciembre de 2026 no se ha publicado; el de 2026 se publicó el 31 de diciembre de 2025. El monto también depende de la UMA 2027 (enero de 2027)."
+    }
+  ],
+  "registros": [
+    {
+      "vigente_desde": "2026-01-01",
+      "vigente_hasta": "2026-01-31",
+      "porcentaje_de_la_uma_mensual": "15.59",
+      "uma_mensual_mxn": "3439.46",
+      "uma_del_anio": 2025,
+      "subsidio_mensual_mxn": "536.21",
+      "subsidio_diario_mxn": "17.64",
+      "ingreso_mensual_maximo_mxn": "11492.66",
+      "fuente": "Decreto por el que se modifica el diverso que otorga el subsidio para el empleo (DOF del 31 de diciembre de 2025), artículo Segundo y transitorio Segundo (enero de 2026)",
+      "url": "https://dof.gob.mx/nota_to_doc.php?codnota=5777649",
+      "fecha_de_publicacion": "2025-12-31"
+    },
+    {
+      "vigente_desde": "2026-02-01",
+      "vigente_hasta": "2026-12-31",
+      "porcentaje_de_la_uma_mensual": "15.02",
+      "uma_mensual_mxn": "3566.22",
+      "uma_del_anio": 2026,
+      "subsidio_mensual_mxn": "535.65",
+      "subsidio_diario_mxn": "17.62",
+      "ingreso_mensual_maximo_mxn": "11492.66",
+      "fuente": "Decreto por el que se modifica el diverso que otorga el subsidio para el empleo (DOF del 31 de diciembre de 2025), artículo Segundo",
+      "url": "https://dof.gob.mx/nota_to_doc.php?codnota=5777649",
+      "fecha_de_publicacion": "2025-12-31"
+    }
+  ]
+}

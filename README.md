@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://github.com/Cumplida/plantillas-fiscales-mx/actions/workflows/ci.yml"><img alt="Pruebas" src="https://img.shields.io/github/actions/workflow/status/Cumplida/plantillas-fiscales-mx/ci.yml?branch=main&label=pruebas&style=flat-square&labelColor=67645c&color=1a2b4a"></a>
   <a href="https://github.com/Cumplida/plantillas-fiscales-mx/blob/main/LICENSE"><img alt="Licencia" src="https://img.shields.io/badge/licencia-CC%20BY%204.0-1a2b4a?style=flat-square&labelColor=67645c"></a>
-  <a href="https://github.com/Cumplida/plantillas-fiscales-mx/blob/main/CHANGELOG.md"><img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-1.0.0-1a2b4a?style=flat-square&labelColor=67645c"></a>
+  <a href="https://github.com/Cumplida/plantillas-fiscales-mx/blob/main/CHANGELOG.md"><img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-1.1.0-1a2b4a?style=flat-square&labelColor=67645c"></a>
 </p>
 
 <p align="center">
@@ -41,6 +41,7 @@ LibreOffice y Google Sheets.
 | **Recargos y actualización** | La actualización con el INPC (CFF 17-A) y los recargos mes por mes (CFF 21) de una contribución pagada tarde, con el INPC del DOF y las tasas de la Ley de Ingresos incluidos y cada paso a la vista. | [![Descargar recargos-y-actualizacion.xlsx](https://img.shields.io/badge/descargar-.xlsx-1a2b4a?style=for-the-badge&labelColor=67645c)](https://github.com/Cumplida/plantillas-fiscales-mx/raw/main/plantillas/recargos-y-actualizacion.xlsx) |
 | **Plazos en días hábiles** | Cuándo vence un plazo en días hábiles desde una fecha o una notificación (CFF 12 y 135), con los días inhábiles y las vacaciones del SAT de 2022 a 2026, y qué días no se contaron y por qué. | [![Descargar plazos-en-dias-habiles.xlsx](https://img.shields.io/badge/descargar-.xlsx-1a2b4a?style=for-the-badge&labelColor=67645c)](https://github.com/Cumplida/plantillas-fiscales-mx/raw/main/plantillas/plazos-en-dias-habiles.xlsx) |
 | **Papel de trabajo del IVA mensual** | El IVA de los doce meses en flujo de efectivo: trasladado cobrado, acreditable pagado, proporción por actos exentos, retenciones y el saldo a favor que pasa de un mes a otro; un mes listo para imprimir y firmar. | [![Descargar papel-de-trabajo-iva-mensual.xlsx](https://img.shields.io/badge/descargar-.xlsx-1a2b4a?style=for-the-badge&labelColor=67645c)](https://github.com/Cumplida/plantillas-fiscales-mx/raw/main/plantillas/papel-de-trabajo-iva-mensual.xlsx) |
+| **ISR de sueldos y salarios** | La retención del artículo 96 de la LISR de hasta 40 pagos (mensuales, quincenales, decenales, semanales o diarios) con la tarifa de 2026 y el subsidio para el empleo, y cada pago paso a paso con su fundamento. | [![Descargar isr-sueldos-y-salarios.xlsx](https://img.shields.io/badge/descargar-.xlsx-1a2b4a?style=for-the-badge&labelColor=67645c)](https://github.com/Cumplida/plantillas-fiscales-mx/raw/main/plantillas/isr-sueldos-y-salarios.xlsx) |
 | **Validar una lista de RFC** | Pegue una columna de RFC (hasta 1,000) y vea cuáles no pasan y por qué: estructura, fecha y dígito verificador, genéricos y repetidos. | [![Descargar validar-lista-de-rfc.xlsx](https://img.shields.io/badge/descargar-.xlsx-1a2b4a?style=for-the-badge&labelColor=67645c)](https://github.com/Cumplida/plantillas-fiscales-mx/raw/main/plantillas/validar-lista-de-rfc.xlsx) |
 | **Solicitud de documentos al cliente** | Carta para pedir los documentos del mes, de la anual o de un alta, con la lista para que el cliente marque lo que envía. | [![Descargar solicitud-de-documentos-al-cliente.docx](https://img.shields.io/badge/descargar-.docx-1a2b4a?style=for-the-badge&labelColor=67645c)](https://github.com/Cumplida/plantillas-fiscales-mx/raw/main/plantillas/solicitud-de-documentos-al-cliente.docx) |
 | **Carta de encargo del despacho** | Qué servicios presta el despacho, qué no incluye, qué necesita del cliente, honorarios, comunicación, e.firma, vigencia y firmas, con campos por llenar. | [![Descargar carta-de-encargo-del-despacho.docx](https://img.shields.io/badge/descargar-.docx-1a2b4a?style=for-the-badge&labelColor=67645c)](https://github.com/Cumplida/plantillas-fiscales-mx/raw/main/plantillas/carta-de-encargo-del-despacho.docx) |
@@ -60,6 +61,7 @@ escribir sobre ellas.
 - Plazos en días hábiles: ENLACE
 - Papel de trabajo del IVA mensual: ENLACE
 - Validar una lista de RFC: ENLACE
+- ISR de sueldos y salarios: ENLACE
 -->
 
 ## Cómo se usan
@@ -80,6 +82,9 @@ recalcula con LibreOffice sin interfaz y compara el resultado contra lo esperado
   [recargos-y-actualizacion](https://github.com/Cumplida/recargos-y-actualizacion),
   [dias-habiles-fiscales](https://github.com/Cumplida/dias-habiles-fiscales) y
   [rfc-mx](https://github.com/Cumplida/rfc-mx), cuyos valores están cotejados contra el DOF y la ley.
+- **ISR de sueldos:** contra los casos de la biblioteca abierta
+  [calculadoras-de-nomina-mx](https://github.com/Cumplida/calculadoras-de-nomina-mx) (los cinco periodos, enero de
+  2026, el tope del subsidio y el salario mínimo), cuyos montos están revisados a mano contra el Anexo 8 y el decreto.
 - **IVA y cartera:** contra un cálculo hecho aparte en Python con aritmética decimal
   ([`pruebas/referencia.py`](pruebas/referencia.py)) sobre escenarios inventados
   ([`pruebas/casos/iva.json`](pruebas/casos/iva.json)).
@@ -110,6 +115,11 @@ en su versión vigente a esa fecha. Cada plantilla trae el suyo en la hoja «Lé
 - **Plazos en días hábiles:** CFF 12 y 135; días inhábiles y vacaciones del SAT de la regla 2.1.6 de la RMF de 2022 a
   2026, con su DOF.
 - **IVA mensual:** LIVA 1, 1-A, 1-B, 2-A, 5, 5-C, 5-D y 6; CFF 17-A (proporciones hasta el diezmilésimo) y 20.
+- **ISR de sueldos y salarios:** LISR 96 (DOF del 11 de diciembre de 2013); regla 3.12.2 de la RMF para 2026; tarifas
+  del Anexo 8 de la RMF para 2026 (DOF del 28 de diciembre de 2025) y decreto que otorga el subsidio para el empleo,
+  artículo Segundo y Segundo transitorio (DOF del 31 de diciembre de 2025), tomados de
+  [datos-fiscales-mx](https://github.com/Cumplida/datos-fiscales-mx). La misma cuenta, en línea, en
+  [calculadoras-de-nomina-mx](https://cumplida.github.io/calculadoras-de-nomina-mx/).
 - **Validar RFC:** reglas 2.7.1.21 y 2.7.1.23 de la RMF para 2026 (RFC genéricos) y el algoritmo del dígito verificador
   del instructivo del SAT, el mismo de [rfc-mx](https://github.com/Cumplida/rfc-mx).
 - **Formatos de Word:** son formatos de trabajo del despacho, sin contenido legal; revíselos con su asesor antes de

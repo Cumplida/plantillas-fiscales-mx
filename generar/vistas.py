@@ -24,6 +24,7 @@ PAGINA_VISTA = {
     "plazos-en-dias-habiles": 4,
     "papel-de-trabajo-iva-mensual": 5,
     "validar-lista-de-rfc": 3,
+    "isr-sueldos-y-salarios": 5,
     "solicitud-de-documentos-al-cliente": 1,
     "carta-de-encargo-del-despacho": 1,
 }

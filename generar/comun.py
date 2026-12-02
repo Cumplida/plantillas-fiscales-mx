@@ -24,7 +24,7 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DATOS = RAIZ / "datos"
 SALIDA = RAIZ / "plantillas"
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 FECHA_VERSION = "2026-12-01"
 FECHA_LECTURA = "1 de diciembre de 2026"
 # Fecha fija del archivo: así dos corridas del generador producen el mismo contenido.

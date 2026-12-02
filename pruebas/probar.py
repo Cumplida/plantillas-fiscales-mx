@@ -2,7 +2,7 @@
 """Pruebas de las fórmulas: llena cada plantilla con los casos, la recalcula con LibreOffice sin interfaz y compara.
 
     python3 pruebas/probar.py                 todas
-    python3 pruebas/probar.py plazos rfc      sólo esas (plazos, recargos, rfc, iva, cartera, al-dia)
+    python3 pruebas/probar.py plazos rfc      sólo esas (plazos, recargos, rfc, iva, cartera, isr, al-dia)
 
 Los casos esperados vienen de los `casos.json` de las bibliotecas abiertas de Cumplida (copiados en pruebas/casos/,
 con los valores calculados y cotejados ahí) y, para el IVA y la cartera, de un cálculo aparte en Python
@@ -468,6 +468,53 @@ def probar_rfc(b: Banco):
                lambda wb: (lambda e: (sin_errores_de_formula(wb, e), e)[1])([]), P)
 
 
+# ------------------------------------------------------------------------------------------------------ ISR de sueldos
+
+def probar_isr(b: Banco):
+    """Contra los casos de calculadoras-de-nomina-mx (ISR de un sueldo), todos en una sola hoja."""
+    A, P = "isr-sueldos-y-salarios.xlsx", "isr"
+    lista = casos("calculadoras-de-nomina-mx")["isr_sueldo"]
+    nombres = {"mensual": "Mensual", "quincenal": "Quincenal", "decenal": "Decenal", "semanal": "Semanal", "diario": "Diario"}
+    entradas = {}
+    for k in range(40):
+        for col in "CDEFG":
+            entradas[("Captura", f"{col}{9 + k}")] = None
+    for k, c in enumerate(lista):
+        e = c["entrada"]
+        r = 9 + k
+        entradas[("Captura", f"C{r}")] = c["nombre"][:40]
+        entradas[("Captura", f"D{r}")] = nombres[e.get("periodo", "mensual")]
+        entradas[("Captura", f"E{r}")] = e.get("mes", 12)
+        entradas[("Captura", f"F{r}")] = float(e["ingreso"])
+        entradas[("Captura", f"G{r}")] = "Sí" if e.get("solo_salario_minimo") else "No"
+    entradas[("Paso a paso", "C4")] = 2
+
+    def revisar(wb):
+        errs = []
+        cal = wb["Cálculo"]
+        for k, c in enumerate(lista):
+            r, esp, e = 9 + k, c["esperado"], []
+            sm = c["entrada"].get("solo_salario_minimo")
+            igual(e, "ISR a retener", cal[f"O{r}"].value, esp["isr_a_retener"])
+            igual(e, "ISR según tarifa", cal[f"L{r}"].value, esp["isr_tarifa"])
+            if not sm:
+                igual(e, "renglón", cal[f"F{r}"].value, esp["renglon"])
+                igual(e, "subsidio", cal[f"N{r}"].value, esp["subsidio"])
+                igual(e, "subsidio no entregado", cal[f"P{r}"].value, esp["subsidio_no_entregado"])
+            errs += [f"{c['nombre']}: {x}" for x in e]
+        igual(errs, "total a retener", cal["O49"].value, round(sum(c["esperado"]["isr_a_retener"] for c in lista), 2))
+        pap = wb["Paso a paso"]
+        igual(errs, "paso a paso, renglón 2: ISR a retener", pap["C17"].value, lista[1]["esperado"]["isr_a_retener"])
+        igual(errs, "paso a paso, renglón 2: ISR según tarifa", pap["C14"].value, lista[1]["esperado"]["isr_tarifa"])
+        sin_errores_de_formula(wb, errs)
+        return errs
+
+    b.variante(A, f"{len(lista)} casos de calculadoras-de-nomina-mx (los cinco periodos, enero, tope del subsidio, salario mínimo)",
+               entradas, revisar, P)
+    b.variante(A, "Los ejemplos de la plantilla, sin errores de fórmula", {},
+               lambda wb: (lambda e: (sin_errores_de_formula(wb, e), e)[1])([]), P)
+
+
 # ------------------------------------------------------------------------------------------------------ Word
 
 def probar_docx(b: Banco):
@@ -533,7 +580,7 @@ def probar_al_dia(b: Banco):
         b.anotar("al-dia", f"{m.ARCHIVO} igual a su generador", errs)
 
 
-PRUEBAS = {"plazos": probar_plazos, "recargos": probar_recargos, "iva": probar_iva, "cartera": probar_cartera, "rfc": probar_rfc,
+PRUEBAS = {"plazos": probar_plazos, "recargos": probar_recargos, "iva": probar_iva, "cartera": probar_cartera, "rfc": probar_rfc, "isr": probar_isr,
            "word": probar_docx, "al-dia": probar_al_dia}
 
 
